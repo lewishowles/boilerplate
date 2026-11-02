@@ -9,7 +9,7 @@
 	</ui-button>
 
 	<modal-dialog ref="mobile-menu" v-bind="{ initiallyOpen: false }" aria-label="Navigation">
-		<app-sidebar class="h-screen" v-bind="{ alwaysVisible: true }" />
+		<app-sidebar v-bind="{ alwaysVisible: true }" />
 	</modal-dialog>
 </template>
 
