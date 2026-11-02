@@ -26,7 +26,7 @@ Choose one API mode when creating a project with `boilersuit new`:
 
 Copy the generated `.env.example` to `.env` and fill in the values for the selected mode. `.env` is ignored by Git. In grouped mode, application queries use `useApi()`, authentication queries use `useAuthApi()`, and push subscriptions use `useCoreApi()`. In fetch and single-group Xano modes, push subscriptions use the normal API.
 
-Set `VITE_VAPID_PUBLIC_KEY` to the public VAPID key that browser push subscriptions use. The VAPID private key belongs on the server and must not be placed in a `VITE_` variable.
+Set `VITE_VAPID_PUBLIC_KEY` to the public VAPID key that browser push subscriptions use. Leave it empty to keep notifications switched off. The VAPID private key belongs on the server and must not be placed in a `VITE_` variable.
 
 In development builds only, set `VITE_MOCK_AUTH=true` to sign in as the sample user in `src/queries/auth/current-user/index.js` without calling the API.
 

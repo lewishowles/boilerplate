@@ -16,3 +16,10 @@ app.use(pinia);
 app.use(PiniaColada);
 app.use(router);
 app.mount("#app");
+
+if (import.meta.env.VITE_VAPID_PUBLIC_KEY && "serviceWorker" in navigator) {
+	navigator.serviceWorker.register("/sw.js").catch(() => {
+		// Push notifications stay unavailable; the rest of the app works
+		// without them.
+	});
+}
