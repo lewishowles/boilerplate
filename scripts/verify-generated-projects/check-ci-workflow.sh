@@ -224,7 +224,9 @@ if (!failureReason) {
 		if (
 			atIndex <= 0 ||
 			!actionRef ||
-			(actionId !== "actions/checkout" && actionId !== "oven-sh/setup-bun")
+			(actionId !== "actions/checkout" &&
+				actionId !== "actions/setup-node" &&
+				actionId !== "oven-sh/setup-bun")
 		) {
 			failureReason = `CI workflow uses an unapproved action: ${uses}`;
 			break;
