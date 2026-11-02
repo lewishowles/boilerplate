@@ -10,7 +10,13 @@
 		>
 			<app-title-bar />
 
-			<main id="main" ref="mainElement" tabindex="-1" class="app-main bg-surface-subtle">
+			<main
+				id="main"
+				ref="mainElement"
+				tabindex="-1"
+				class="app-main bg-surface-subtle"
+				data-test="app.main"
+			>
 				<RouterView />
 			</main>
 		</div>
@@ -22,7 +28,8 @@
  * Renders the authenticated application shell.
  */
 import { useSidebar } from "@/composables/layout/use-sidebar";
-import { nextTick, onBeforeUnmount, ref } from "vue";
+import { useResendPushSubscription } from "@/composables/push-notifications";
+import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { definePage } from "vue-router/experimental";
 
@@ -32,8 +39,16 @@ const mainElement = ref();
 const router = useRouter();
 // The app shell expands into the sidebar column when navigation is closed.
 const { showSidebar } = useSidebar();
+// The action that refreshes this browser's saved push subscription.
+const resendPushSubscription = useResendPushSubscription();
 // AFter router navigation, focus the main element.
 const removeNavigationFocusHandler = router.afterEach(focusMainAfterNavigation);
+
+// Re-send the push subscription each time the signed-in area opens, in case the
+// browser renewed it since the last visit. The page does not wait for it.
+onMounted(() => {
+	void resendPushSubscription().catch(() => undefined);
+});
 
 // Stop listening once the user leaves the app.
 onBeforeUnmount(removeNavigationFocusHandler);
