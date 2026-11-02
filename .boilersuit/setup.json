@@ -99,6 +99,10 @@
 			"include_when": { "AUTH_API_MODE": "standard" }
 		},
 		{
+			"paths": ["src/composables/api/use-core-api/**"],
+			"include_when": { "AUTH_API_MODE": "standard" }
+		},
+		{
 			"paths": ["src/composables/api/xano/use-api/**"],
 			"include_when": { "API_TYPE": "xano" },
 			"move_to": "src/composables/api"
@@ -120,6 +124,11 @@
 			"paths": ["src/composables/api/xano/grouped/use-api/**"],
 			"include_when": { "API_TYPE": "xano-grouped" },
 			"move_to": "src/composables/api"
+		},
+		{
+			"paths": ["src/composables/api/xano/grouped/use-core-api/**"],
+			"include_when": { "API_TYPE": "xano-grouped" },
+			"move_to": "src/composables/api/use-core-api"
 		},
 		{
 			"paths": ["src/composables/api/xano/grouped/use-auth-api/**"],

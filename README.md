@@ -22,9 +22,11 @@ Choose one API mode when creating a project with `boilersuit new`:
 
 - `fetch` keeps the native fetch client and `VITE_API_BASE_URL`
 - `xano` keeps one Xano API-group client and `VITE_API_BASE_URL`
-- `xano-grouped` uses one Xano instance client with `VITE_API_BASE_URL` (the instance URL), `VITE_API_APP_GROUP`, and `VITE_API_AUTH_GROUP`
+- `xano-grouped` uses one Xano instance client with `VITE_API_BASE_URL` (the instance URL), `VITE_API_APP_GROUP`, `VITE_API_AUTH_GROUP`, and `VITE_API_CORE_GROUP`
 
-Copy the generated `.env.example` to `.env` and fill in the values for the selected mode. `.env` is ignored by Git. In grouped mode, application queries use `useApi()` and authentication queries use `useAuthApi()`.
+Copy the generated `.env.example` to `.env` and fill in the values for the selected mode. `.env` is ignored by Git. In grouped mode, application queries use `useApi()`, authentication queries use `useAuthApi()`, and push subscriptions use `useCoreApi()`. In fetch and single-group Xano modes, push subscriptions use the normal API.
+
+Set `VITE_VAPID_PUBLIC_KEY` to the public VAPID key that browser push subscriptions use. The VAPID private key belongs on the server and must not be placed in a `VITE_` variable.
 
 In development builds only, set `VITE_MOCK_AUTH=true` to sign in as the sample user in `src/queries/auth/current-user/index.js` without calling the API.
 
