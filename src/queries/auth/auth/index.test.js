@@ -12,6 +12,8 @@ const mockPost = vi.hoisted(() => vi.fn());
 const mockResetAuthSession = vi.hoisted(() => vi.fn());
 // Mocked auth-token storage action.
 const mockSetAuthToken = vi.hoisted(() => vi.fn());
+// Mocked action that re-sends an existing browser push subscription.
+const mockResendPushSubscription = vi.hoisted(() => vi.fn());
 
 vi.mock("@/composables/api/use-auth-api", () => ({
 	/**
@@ -32,6 +34,10 @@ vi.mock("@/composables/api/session-reset", () => ({
 	resetAuthSession: mockResetAuthSession,
 }));
 
+vi.mock("@/composables/push-notifications", () => ({
+	useResendPushSubscription: () => mockResendPushSubscription,
+}));
+
 import { useAuth } from ".";
 
 /**
@@ -48,6 +54,7 @@ describe("useAuth", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockHasAuthToken.mockReturnValue(false);
+		mockResendPushSubscription.mockResolvedValue(undefined);
 	});
 
 	test("Initialises auth state", () => {
@@ -62,7 +69,7 @@ describe("useAuth", () => {
 	});
 
 	describe("login", () => {
-		test("Logs in, stores the auth token, and refreshes user details", async () => {
+		test("Logs in, stores the auth token, refreshes user details, and starts a push re-send", async () => {
 			// Login action returned by the composable.
 			const { login } = createAuth();
 			// Credentials submitted to the login endpoint.
@@ -77,6 +84,47 @@ describe("useAuth", () => {
 			expect(mockPost).toHaveBeenCalledWith("auth/login", credentials);
 			expect(mockSetAuthToken).toHaveBeenCalledWith("auth-token");
 			expect(mockGet).toHaveBeenCalledWith("auth/me/detailed");
+			expect(mockResendPushSubscription).toHaveBeenCalledOnce();
+			expect(mockSetAuthToken.mock.invocationCallOrder[0]).toBeLessThan(
+				mockResendPushSubscription.mock.invocationCallOrder[0],
+			);
+			expect(mockGet.mock.invocationCallOrder[0]).toBeLessThan(
+				mockResendPushSubscription.mock.invocationCallOrder[0],
+			);
+		});
+
+		test("Completes login when the push re-send fails", async () => {
+			// Login action and readiness flag returned by the composable.
+			const { isReady, login } = createAuth();
+
+			mockHasAuthToken.mockReturnValue(true);
+			mockPost.mockResolvedValueOnce({ authToken: "auth-token" });
+			mockGet.mockResolvedValueOnce({ display_name: "Sophie Wardhaugh" });
+			mockResendPushSubscription.mockRejectedValueOnce(new Error("Push request failed"));
+
+			await expect(
+				login({ email: "test@example.com", password: "password" }),
+			).resolves.toBeUndefined();
+
+			expect(isReady.value).toBe(true);
+			expect(mockResendPushSubscription).toHaveBeenCalledOnce();
+		});
+
+		test("Completes login while the push re-send never settles", async () => {
+			// Login action and readiness flag returned by the composable.
+			const { isReady, login } = createAuth();
+
+			mockHasAuthToken.mockReturnValue(true);
+			mockPost.mockResolvedValueOnce({ authToken: "auth-token" });
+			mockGet.mockResolvedValueOnce({ display_name: "Sophie Wardhaugh" });
+			mockResendPushSubscription.mockReturnValueOnce(new Promise(() => {}));
+
+			await expect(
+				login({ email: "test@example.com", password: "password" }),
+			).resolves.toBeUndefined();
+
+			expect(isReady.value).toBe(true);
+			expect(mockResendPushSubscription).toHaveBeenCalledOnce();
 		});
 
 		test("Does not store a token or refresh user details when login fails", async () => {
@@ -91,6 +139,7 @@ describe("useAuth", () => {
 
 			expect(mockSetAuthToken).not.toHaveBeenCalled();
 			expect(mockGet).not.toHaveBeenCalled();
+			expect(mockResendPushSubscription).not.toHaveBeenCalled();
 		});
 
 		test("Sets a generic error message when login fails without a known error code", async () => {

@@ -1,4 +1,5 @@
 import { resetAuthSession } from "@/composables/api/session-reset";
+import { useResendPushSubscription } from "@/composables/push-notifications";
 import { apiErrorCodes, apiErrorReasons } from "@/constants/api.js";
 import { useCurrentUser } from "@/queries/auth/current-user";
 import { AUTH_KEYS } from "@/queries/auth/keys.js";
@@ -43,13 +44,15 @@ export function useAuth() {
 	const { hasAuthToken, setAuthToken } = useAuthApi();
 	// Query refresh action used after a successful login.
 	const { refetch: refetchCurrentUser } = useCurrentUser();
+	// Action that re-sends the browser's push subscription.
+	const resendPushSubscription = useResendPushSubscription();
 
 	// Login request state and mutation action.
 	const loginUserMutation = useMutation({
 		...loginMutation,
 
 		/**
-		 * Store the auth token and refresh the current user.
+		 * Store the token, refresh the user and start a push re-send.
 		 *
 		 * @param  {object}  body
 		 *     The successful login response.
@@ -58,6 +61,9 @@ export function useAuth() {
 			setAuthToken(body.authToken);
 
 			await refetchCurrentUser(true);
+
+			// The subscription request must not hold up or fail login.
+			void resendPushSubscription().catch(() => undefined);
 		},
 	});
 

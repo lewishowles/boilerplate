@@ -1,4 +1,8 @@
-import { PUSH_SUBSCRIPTION_STATUSES, useNotificationSubscription } from ".";
+import {
+	PUSH_SUBSCRIPTION_STATUSES,
+	useNotificationSubscription,
+	useResendPushSubscription,
+} from ".";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 // Server action that saves a browser subscription.
@@ -347,5 +351,74 @@ describe("useNotificationSubscription", () => {
 
 			expect(status.value).toBe(PUSH_SUBSCRIPTION_STATUSES.ERROR);
 		});
+	});
+});
+
+describe("useResendPushSubscription", () => {
+	test("Sends an existing subscription with the same payload as Enable", async () => {
+		mockGetSubscription.mockResolvedValue(rawSubscription);
+		mockCreatePushSubscription.mockResolvedValue({});
+
+		await useResendPushSubscription()();
+
+		expect(mockCreatePushSubscription).toHaveBeenCalledWith({
+			permission: "granted",
+			ua_string: "test-agent",
+			subscription: rawSubscription.toJSON(),
+		});
+		expect(mockRequestPermission).not.toHaveBeenCalled();
+		expect(mockSubscribe).not.toHaveBeenCalled();
+	});
+
+	test("Does not send anything when the browser has no subscription", async () => {
+		mockGetSubscription.mockResolvedValue(null);
+
+		await useResendPushSubscription()();
+
+		expect(mockCreatePushSubscription).not.toHaveBeenCalled();
+	});
+
+	test("Does not check the worker when push is unsupported", async () => {
+		vi.stubGlobal("navigator", { userAgent: "test-agent" });
+
+		await useResendPushSubscription()();
+
+		expect(mockGetRegistration).not.toHaveBeenCalled();
+		expect(mockCreatePushSubscription).not.toHaveBeenCalled();
+	});
+
+	test("Does not check the worker when the VAPID public key is empty", async () => {
+		vi.stubEnv("VITE_VAPID_PUBLIC_KEY", "");
+
+		await useResendPushSubscription()();
+
+		expect(mockGetRegistration).not.toHaveBeenCalled();
+		expect(mockCreatePushSubscription).not.toHaveBeenCalled();
+	});
+
+	test("Does not send anything when no worker is registered", async () => {
+		mockGetRegistration.mockResolvedValue(undefined);
+
+		await useResendPushSubscription()();
+
+		expect(mockGetSubscription).not.toHaveBeenCalled();
+		expect(mockCreatePushSubscription).not.toHaveBeenCalled();
+	});
+
+	test("Finishes quietly when the subscription request fails", async () => {
+		mockGetSubscription.mockResolvedValue(rawSubscription);
+		mockCreatePushSubscription.mockRejectedValue(new Error("Request failed"));
+
+		await expect(useResendPushSubscription()()).resolves.toBeUndefined();
+
+		expect(mockCreatePushSubscription).toHaveBeenCalledOnce();
+	});
+
+	test("Finishes quietly when reading the worker fails", async () => {
+		mockGetRegistration.mockRejectedValue(new Error("Registration unavailable"));
+
+		await expect(useResendPushSubscription()()).resolves.toBeUndefined();
+
+		expect(mockCreatePushSubscription).not.toHaveBeenCalled();
 	});
 });

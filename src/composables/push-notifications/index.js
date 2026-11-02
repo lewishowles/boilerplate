@@ -156,6 +156,46 @@ export function useNotificationSubscription() {
 }
 
 /**
+ * Re-send this browser's existing push subscription to the server, so the
+ * user's account has a current copy. The returned action never rejects, so a
+ * caller can start it without waiting or handling errors.
+ *
+ * @returns  {Function}
+ *     An action that resolves once the re-send has been tried.
+ */
+export function useResendPushSubscription() {
+	// Saves a subscription through the Core API.
+	const { createPushSubscription } = usePushSubscriptionActions();
+
+	/**
+	 * Send this browser's push subscription, if it has one.
+	 */
+	return async function resendPushSubscription() {
+		if (!isPushSupported()) {
+			return;
+		}
+
+		try {
+			// Worker registration that holds this browser's subscription.
+			const registration = await navigator.serviceWorker.getRegistration();
+
+			if (!registration) {
+				return;
+			}
+
+			// The browser's subscription, or null if never enabled.
+			const subscription = await registration.pushManager.getSubscription();
+
+			if (subscription) {
+				await createPushSubscription(getSubscriptionRecord(subscription));
+			}
+		} catch {
+			// Ignore a failed re-send; the user has nothing to act on.
+		}
+	};
+}
+
+/**
  * Choose the status for a browser with no push subscription: permission
  * required when notifications are blocked, otherwise unsubscribed.
  *
