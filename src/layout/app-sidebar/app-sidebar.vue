@@ -58,6 +58,15 @@
 				</div>
 			</div>
 
+			<sidebar-link
+				v-if="havePushNotifications"
+				data-test="app-sidebar.notifications"
+				icon="icon-bell"
+				v-bind="{ to: { name: 'push-notifications' } }"
+			>
+				Manage notifications
+			</sidebar-link>
+
 			<ui-button class="button--muted" v-bind="{ iconStart: 'icon-exit' }" @click="logout">
 				Log out
 			</ui-button>
@@ -94,6 +103,9 @@ const { haveUser, userDetails } = useCurrentUser();
 const { logout } = useAuth();
 // Shared sidebar visibility state.
 const { showSidebar } = useSidebar();
+// Whether to show the Manage notifications link, which stays hidden until the
+// project sets a VAPID public key.
+const havePushNotifications = Boolean(import.meta.env.VITE_VAPID_PUBLIC_KEY);
 
 provideMenu();
 
