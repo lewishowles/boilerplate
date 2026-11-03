@@ -90,5 +90,25 @@ describe("app-sidebar", () => {
 
 			expect(wrapper.vm.userName).toBeUndefined();
 		});
+
+		test("Reads the signed-in user's role", () => {
+			mockHaveUser.value = true;
+			mockUserDetails.value = { display_name: "Sophie Wardhaugh", role: "Administrator" };
+
+			// Rendered sidebar with a role.
+			const wrapper = mount();
+
+			expect(wrapper.vm.userRole).toBe("Administrator");
+		});
+
+		test("Returns no role when user details have none", () => {
+			mockHaveUser.value = true;
+			mockUserDetails.value = { display_name: "Sophie Wardhaugh" };
+
+			// Rendered sidebar without a role.
+			const wrapper = mount();
+
+			expect(wrapper.vm.userRole).toBeUndefined();
+		});
 	});
 });

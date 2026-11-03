@@ -116,6 +116,7 @@ async function getCurrentUser() {
 		return {
 			id: 1,
 			display_name: "Sophie Wardhaugh",
+			role: "Administrator",
 			email: "sophie.wardhaugh@example.com",
 			created_at: "2025-01-01T00:00:00.000Z",
 		};

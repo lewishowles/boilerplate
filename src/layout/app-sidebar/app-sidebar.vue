@@ -60,6 +60,7 @@
 			</div>
 
 			<sidebar-link
+				v-if="havePushNotifications"
 				v-bind="{ to: { name: 'push-notifications' } }"
 				icon="icon-bell"
 				class="animate-fade-in-down stagger-2"
@@ -118,4 +119,6 @@ provideMenu();
 const userName = computed(() => getPathValue(userDetails.value, "display_name"));
 // First letter shown in the user avatar.
 const userInitial = computed(() => userName.value?.slice(0, 1));
+// The user's role, shown below their name when their details include one.
+const userRole = computed(() => getPathValue(userDetails.value, "role"));
 </script>
