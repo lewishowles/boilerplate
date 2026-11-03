@@ -59,14 +59,3 @@
 		grid-column: content;
 	}
 }
-
-@media (prefers-reduced-motion: no-preference) {
-	:where(.sidebar-link-group > ul > li) {
-		opacity: 0;
-		animation-duration: var(--animation-duration, 250ms);
-		animation-timing-function: ease-in-out;
-		animation-fill-mode: forwards;
-		animation-name: fadeInUp;
-		animation-delay: calc(sibling-index() * 50ms);
-	}
-}

@@ -43,7 +43,7 @@
 		</nav>
 
 		<div v-if="haveUser" class="border-border flex flex-col gap-3 border-t p-3">
-			<div class="flex items-center gap-3 py-2">
+			<div class="animate-fade-in-down stagger-1 lg:stagger-3 flex items-center gap-3 py-2">
 				<span
 					v-if="userInitial"
 					class="bg-primary-subtle text-primary flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
@@ -55,19 +55,24 @@
 					<span class="text-content-strong truncate font-semibold">
 						{{ userName }}
 					</span>
+					<span v-if="userRole" class="text-content-muted text-xs">{{ userRole }}</span>
 				</div>
 			</div>
 
 			<sidebar-link
-				v-if="havePushNotifications"
-				data-test="app-sidebar.notifications"
-				icon="icon-bell"
 				v-bind="{ to: { name: 'push-notifications' } }"
+				icon="icon-bell"
+				class="animate-fade-in-down stagger-2"
+				data-test="app-sidebar.notifications"
 			>
 				Manage notifications
 			</sidebar-link>
 
-			<ui-button class="button--muted" v-bind="{ iconStart: 'icon-exit' }" @click="logout">
+			<ui-button
+				icon-start="icon-exit"
+				class="button--muted animate-fade-in-down stagger-3 lg:stagger-1"
+				@click="logout"
+			>
 				Log out
 			</ui-button>
 		</div>
