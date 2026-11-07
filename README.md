@@ -127,6 +127,8 @@ For a request outside the domain's usual endpoint, import the definition from th
 
 The generated list query uses `useListQuery` for its request, mock data, record formatting, and result state. If a collection needs different list behaviour, edit its generated `list.js` to use `useQueryWrapper` directly. Keep the domain definition for the API client, endpoint, cache keys, and formatter, and keep the generated function's public return names for its pages and components.
 
+Lists send the signed-in user's site, site group or organisation filter. They wait for the user to load, so lists do not load for signed-out visitors. With `VITE_MOCK_DATA=true`, lists skip that wait and can show sample data without a signed-in user.
+
 The generated details query uses `useDetailQuery` for its request, record formatting, and result state. If a record needs a different detail request, edit its generated `details.js` to use `useQueryWrapper` directly. Keep the domain definition and the generated function's public return names for its pages and components.
 
 The generated create action uses `useCreateMutation` to send prepared form values to the domain endpoint and refresh its cached queries after the request settles. The generated `use<Item>Actions()` function exposes `create<Item>` to forms. `prepare` receives a shallow copy of the submitted values, so it can add, rename, or remove top-level fields without changing the form's values. Replace nested objects and arrays rather than editing them, because the form still shares those.

@@ -1,6 +1,7 @@
+import { linkedEntityTypes } from "@/constants/linked-entity.js";
 import { AUTH_KEYS } from "@/queries/auth/keys.js";
 import { useQueryWrapper } from "@/queries/use-query-wrapper/use-query-wrapper";
-import { isNonEmptyObject } from "@lewishowles/helpers/object";
+import { getPathValue, isNonEmptyObject } from "@lewishowles/helpers/object";
 import { defineQueryOptions, useQueryCache } from "@pinia/colada";
 import { computed } from "vue";
 
@@ -48,6 +49,30 @@ export function useCurrentUser() {
 	// Whether a user's details are present.
 	const haveUser = computed(() => isNonEmptyObject(userDetails.value));
 
+	// The list filter for the entity linked to the current user's profile. It
+	// is empty for system users and for profiles without a known type and ID.
+	const scopeParameters = computed(() => {
+		// The type of entity linked to the user's profile.
+		const type = getPathValue(userDetails.value, "current_profile.linked_entity.type");
+		// The ID of the entity linked to the user's profile.
+		const id = getPathValue(userDetails.value, "current_profile.linked_entity.id");
+
+		if (id === null || id === undefined || id === "") {
+			return {};
+		}
+
+		switch (type) {
+			case linkedEntityTypes.SITE:
+				return { site_id: id };
+			case linkedEntityTypes.SITE_GROUP:
+				return { site_group_id: id };
+			case linkedEntityTypes.ORGANISATION:
+				return { organisation_id: id };
+			default:
+				return {};
+		}
+	});
+
 	/**
 	 * Determines whether the current user has all requested permissions.
 	 * Assumes a flat `permissions` array on the user record; adjust the path to
@@ -84,6 +109,7 @@ export function useCurrentUser() {
 		clearCurrentUser: clearCurrentUserDetails,
 		hasPermission,
 		haveUser,
+		scopeParameters,
 		userDetails,
 	};
 }

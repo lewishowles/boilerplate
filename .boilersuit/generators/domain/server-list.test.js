@@ -1,9 +1,23 @@
 import { {{ NAME | constant }}_KEYS, use{{ NAME | pascal }} } from ".";
 import { setupConsole } from "@lewishowles/testing/vitest";
 import { withAppContext } from "@lewishowles/testing/vue";
-import { describe, expect, test, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { nextTick, ref } from "vue";
 
 import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
+
+// Current-user state controlled by each generated server list test.
+const mockCurrentUser = vi.hoisted(() => ({ haveUser: null, scopeParameters: null }));
+
+vi.mock("@/queries/auth/current-user", () => ({
+	/**
+	 * Return the user state for the generated server list test.
+	 *
+	 * @returns  {object}
+	 *     The current user's readiness and list filter.
+	 */
+	useCurrentUser: () => mockCurrentUser,
+}));
 
 // Declare the API mock in this file, where Vitest runs it before the imports,
 // so it applies whatever order the imports are in.
@@ -24,6 +38,12 @@ function create{{ NAME | pascal }}(parameters) {
 
 describe("{{ NAME | words }} list", () => {
 	setupConsole();
+
+	beforeEach(() => {
+		mockCurrentUser.haveUser = ref(true);
+		mockCurrentUser.scopeParameters = ref({ site_id: 12 });
+		{{ MOCK_API_NAME }}.get.mockClear();
+	});
 
 	// Parameters passed to the list query.
 	const parameters = {
@@ -61,10 +81,35 @@ describe("{{ NAME | words }} list", () => {
 
 			await refetch(true);
 
-			expect({{ MOCK_API_NAME }}.get).toHaveBeenCalledWith("{{ ENDPOINT }}", parameters);
+			expect({{ MOCK_API_NAME }}.get).toHaveBeenCalledWith("{{ ENDPOINT }}", {
+				site_id: 12,
+				...parameters,
+			});
 			expect({{ NAME | camel }}.value).toEqual([{ ...validResponse.items[0], derived: {} }]);
 			expect(totalRows.value).toBe(validResponse.itemsTotal);
 			expect(have{{ NAME | pascal }}.value).toBe(true);
+		});
+
+		test("Waits for a user before requesting {{ NAME | words }}", async () => {
+			mockCurrentUser.haveUser.value = false;
+			mockCurrentUser.scopeParameters.value = {};
+			{{ MOCK_API_NAME }}.get.mockResolvedValue(validResponse);
+
+			create{{ NAME | pascal }}(parameters);
+
+			await nextTick();
+
+			expect({{ MOCK_API_NAME }}.get).not.toHaveBeenCalled();
+
+			mockCurrentUser.scopeParameters.value = { site_id: 12 };
+			mockCurrentUser.haveUser.value = true;
+
+			await vi.waitFor(() =>
+				expect({{ MOCK_API_NAME }}.get).toHaveBeenCalledWith("{{ ENDPOINT }}", {
+					site_id: 12,
+					...parameters,
+				}),
+			);
 		});
 	});
 });

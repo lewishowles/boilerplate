@@ -61,11 +61,13 @@ describe("useCurrentUser", () => {
 				isRefreshing,
 				lastFetched,
 				refetch,
+				scopeParameters,
 				userDetails,
 			} = createCurrentUser();
 
 			expect(userDetails.value).toBe(null);
 			expect(haveUser.value).toBe(false);
+			expect(scopeParameters.value).toEqual({});
 			expect(isInitialLoading.value).toBe(false);
 			expect(isReady.value).toBe(false);
 			expect(isRefreshing.value).toBe(false);
@@ -99,6 +101,33 @@ describe("useCurrentUser", () => {
 
 			expect(userDetails.value).toBe(null);
 			expect(haveUser.value).toBe(false);
+		});
+	});
+
+	describe("Computed", () => {
+		test.each([
+			["site", 12, { site_id: 12 }],
+			["site_group", 23, { site_group_id: 23 }],
+			["organisation", 34, { organisation_id: 34 }],
+			["system", 45, {}],
+			["unknown", 56, {}],
+			["site", null, {}],
+			["site", undefined, {}],
+			["site", "", {}],
+			[undefined, 67, {}],
+		])("Returns the list filter for type %s and ID %s", async (type, id, expectedScope) => {
+			// The current-user query and its derived list filter.
+			const { refetch, scopeParameters } = createCurrentUser();
+
+			mockHasAuthToken.mockReturnValue(true);
+			mockGet.mockResolvedValueOnce({
+				...validUser,
+				current_profile: { linked_entity: { type, id } },
+			});
+
+			await refetch(true);
+
+			expect(scopeParameters.value).toEqual(expectedScope);
 		});
 	});
 

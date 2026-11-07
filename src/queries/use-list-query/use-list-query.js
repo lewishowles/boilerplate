@@ -1,11 +1,14 @@
+import { useCurrentUser } from "@/queries/auth/current-user";
 import { useQueryWrapper } from "@/queries/use-query-wrapper/use-query-wrapper";
 import { isNonEmptyArray } from "@lewishowles/helpers/array";
 import { isFunction } from "@lewishowles/helpers/general";
-import { getPathValue as getPropertyValue } from "@lewishowles/helpers/object";
+import { getPathValue as getPropertyValue, isNonEmptyObject } from "@lewishowles/helpers/object";
 import { computed, toValue } from "vue";
 
 /**
- * Load and expose a domain list using its API settings and formatter.
+ * Load and expose a domain list using its API settings and formatter. The list
+ * sends the current user's list filter. It waits for the user to load before
+ * requesting, except when VITE_MOCK_DATA is "true".
  *
  * @param  {object}  options
  *     The list settings.
@@ -17,7 +20,7 @@ import { computed, toValue } from "vue";
  *     Reactive request parameters for a server-side list.
  * @param  {object|Function}  options.queryOptions
  *     The list cache key and any other query options. A getter receives the
- *     current request parameters.
+ *     caller's request parameters, before the user's list filter is added.
  *
  * @returns  {object}
  *     The query state, formatted items, total rows, and item presence.
@@ -25,6 +28,10 @@ import { computed, toValue } from "vue";
 export function useListQuery({ domain, mockData, parameters, queryOptions }) {
 	// The shared API settings for this domain.
 	const { api, endpoint, format } = domain;
+	// Whether the current user has loaded, and the list filter for that user.
+	const { haveUser, scopeParameters } = useCurrentUser();
+	// Whether the list shows fixture data and does not wait for a user.
+	const isMockData = import.meta.env.VITE_MOCK_DATA === "true";
 
 	/**
 	 * Load the list, using fixture data in mock mode after the request is sent.
@@ -39,9 +46,6 @@ export function useListQuery({ domain, mockData, parameters, queryOptions }) {
 	 *     The response with formatted items.
 	 */
 	async function loadList(requestParameters) {
-		// Whether this request uses fixture data.
-		const isMockData = import.meta.env.VITE_MOCK_DATA === "true";
-
 		// The response from the API request.
 		let response;
 
@@ -73,16 +77,29 @@ export function useListQuery({ domain, mockData, parameters, queryOptions }) {
 		 *     The query options for the current list.
 		 */
 		queryOptions: () => {
-			// The parameters shared by the cache key and this request.
-			const requestParameters = toValue(parameters);
+			// The caller's parameters before the user's list filter is added.
+			const callerParameters = toValue(parameters);
+
+			// The parameters to send. Caller values override the user's filter,
+			// and a request with neither sends no parameters.
+			const requestParameters =
+				callerParameters === undefined && !isNonEmptyObject(scopeParameters.value)
+					? undefined
+					: { ...scopeParameters.value, ...callerParameters };
 
 			// The options for the current parameter values.
 			const currentQueryOptions = isFunction(queryOptions)
-				? queryOptions(requestParameters)
+				? queryOptions(callerParameters)
 				: toValue(queryOptions);
 
 			return {
 				...currentQueryOptions,
+				// The caller's cache key with the user's list filter, so users
+				// with different filters do not share a cached list.
+				key: [...toValue(currentQueryOptions.key), scopeParameters.value],
+				// In mock data mode, the list shows sample rows without waiting
+				// for a user.
+				enabled: (isMockData || haveUser.value) && toValue(currentQueryOptions.enabled ?? true),
 				/**
 				 * Load the list with the parameters used for this cache key.
 				 *

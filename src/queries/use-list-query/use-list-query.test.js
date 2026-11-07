@@ -3,6 +3,19 @@ import { withAppContext } from "@lewishowles/testing/vue";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { nextTick, ref } from "vue";
 
+// Current-user state controlled separately for each list test.
+const mockCurrentUser = vi.hoisted(() => ({ haveUser: null, scopeParameters: null }));
+
+vi.mock("@/queries/auth/current-user", () => ({
+	/**
+	 * Return the current-user state for the list under test.
+	 *
+	 * @returns  {object}
+	 *     The current user's readiness and list filter.
+	 */
+	useCurrentUser: () => mockCurrentUser,
+}));
+
 /**
  * Create a list query with a test API in a Vue app context.
  *
@@ -44,6 +57,8 @@ function createList({ response, mockData, parameters, queryOptions } = {}) {
 describe("useListQuery", () => {
 	beforeEach(() => {
 		vi.stubEnv("VITE_MOCK_DATA", "false");
+		mockCurrentUser.haveUser = ref(true);
+		mockCurrentUser.scopeParameters = ref({});
 	});
 
 	afterEach(() => {
@@ -182,6 +197,94 @@ describe("useListQuery", () => {
 		expect(get).toHaveBeenCalledWith("records", undefined);
 		expect(items.value).toEqual([{ id: "fixture", derived: {} }]);
 		expect(totalRows.value).toBe(3);
+	});
+
+	test.each([
+		["site", { site_id: 12 }],
+		["site group", { site_group_id: 23 }],
+		["organisation", { organisation_id: 34 }],
+		["empty", {}],
+	])("Sends the %s scope with the list request", async (_type, scope) => {
+		mockCurrentUser.scopeParameters.value = scope;
+
+		// The query options, which record the parameters the getter receives.
+		const queryOptions = vi.fn((callerParameters) => ({
+			key: ["records", "list", callerParameters],
+		}));
+
+		// The list API request and the function that loads the list.
+		const { get, refetch } = createList({ parameters: { page: 2 }, queryOptions });
+
+		await refetch(true);
+
+		expect(get).toHaveBeenCalledWith("records", { ...scope, page: 2 });
+		expect(queryOptions).toHaveBeenCalledWith({ page: 2 });
+	});
+
+	test("Lets caller parameters override the user's scope", async () => {
+		mockCurrentUser.scopeParameters.value = { site_id: 12 };
+
+		// The list request with an explicit site filter.
+		const { get, refetch } = createList({ parameters: { site_id: 99 } });
+
+		await refetch(true);
+
+		expect(get).toHaveBeenCalledWith("records", { site_id: 99 });
+	});
+
+	test("Waits for a user before requesting a list", async () => {
+		mockCurrentUser.haveUser.value = false;
+
+		// The list API request.
+		const { get } = createList({ response: { items: [] } });
+
+		await nextTick();
+
+		expect(get).not.toHaveBeenCalled();
+
+		mockCurrentUser.scopeParameters.value = { site_id: 12 };
+		mockCurrentUser.haveUser.value = true;
+
+		await vi.waitFor(() => expect(get).toHaveBeenCalledWith("records", { site_id: 12 }));
+	});
+
+	test.each(["false", "TRUE", "1", ""])(
+		"Waits for a user when mock data is %s",
+		async (mockMode) => {
+			vi.stubEnv("VITE_MOCK_DATA", mockMode);
+			mockCurrentUser.haveUser.value = false;
+
+			// The list API request while mock data is switched off.
+			const { get } = createList();
+
+			await nextTick();
+
+			expect(get).not.toHaveBeenCalled();
+		},
+	);
+
+	test("Runs a mock-data list without a user or scope", async () => {
+		vi.stubEnv("VITE_MOCK_DATA", "true");
+		mockCurrentUser.haveUser.value = false;
+
+		// The list API request and the formatted fixture items.
+		const { get, items } = createList({ mockData: { items: [{ id: "fixture" }] } });
+
+		await vi.waitFor(() => expect(get).toHaveBeenCalledWith("records", undefined));
+
+		await vi.waitFor(() => expect(items.value).toEqual([{ id: "fixture", derived: {} }]));
+	});
+
+	test("Respects a caller's disabled option in mock-data mode", async () => {
+		vi.stubEnv("VITE_MOCK_DATA", "true");
+		mockCurrentUser.haveUser.value = false;
+
+		// The list API request while the caller disables the query.
+		const { get } = createList({ queryOptions: { enabled: false, key: ["records", "list"] } });
+
+		await nextTick();
+
+		expect(get).not.toHaveBeenCalled();
 	});
 
 	test("Rejects with the request error when mock mode is disabled", async () => {
