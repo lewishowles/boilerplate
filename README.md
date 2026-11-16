@@ -28,6 +28,8 @@ Copy the generated `.env.example` to `.env` and fill in the values for the selec
 
 Set `VITE_VAPID_PUBLIC_KEY` to the public VAPID key that browser push subscriptions use. Leave it empty to keep notifications switched off. The VAPID private key belongs on the server and must not be placed in a `VITE_` variable.
 
+To make a key pair, run `npx web-push generate-vapid-keys`. It prints a public key and a private key. Put the public key in `VITE_VAPID_PUBLIC_KEY` locally and in the deployment's `VITE_VAPID_PUBLIC_KEY` variable, as the bare string with no quotes. Give both keys to the server that sends notifications. Each app needs the public key from the same pair its server signs with, or browsers refuse to subscribe.
+
 In development builds only, set `VITE_MOCK_AUTH=true` to sign in as the sample user in `src/queries/auth/current-user/index.js` without calling the API.
 
 Set `VITE_MOCK_DATA=true` to show sample data in list pages made by the domain generator. Each list query still calls the API first, then shows the sample data in `src/queries/<name>/mock.js` whether the request succeeds or fails. A failed request does not show an error in mock mode. With any other value, a failed request shows an error as normal.

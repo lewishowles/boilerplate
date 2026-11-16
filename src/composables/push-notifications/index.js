@@ -132,9 +132,15 @@ export function useNotificationSubscription() {
 			});
 
 			await postSubscription(subscription);
-		} catch {
+		} catch (error) {
 			status.value = PUSH_SUBSCRIPTION_STATUSES.ERROR;
-			errorMessage.value = "Push notifications could not be enabled. Please try again.";
+
+			// Show the browser's or server's own reason when there is one, so a
+			// failure on an installed app can be diagnosed without dev tools.
+			errorMessage.value =
+				error instanceof Error && error.message
+					? `Push notifications could not be enabled: ${error.message}`
+					: "Push notifications could not be enabled. Please try again.";
 		}
 	}
 

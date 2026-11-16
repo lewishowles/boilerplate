@@ -300,7 +300,9 @@ describe("useNotificationSubscription", () => {
 			await expect(enable()).resolves.toBeUndefined();
 
 			expect(status.value).toBe(PUSH_SUBSCRIPTION_STATUSES.ERROR);
-			expect(errorMessage.value).toBe("Push notifications could not be enabled. Please try again.");
+			expect(errorMessage.value).toBe(
+				"Push notifications could not be enabled: No service worker registration",
+			);
 			expect(mockSubscribe).not.toHaveBeenCalled();
 		});
 
@@ -338,18 +340,33 @@ describe("useNotificationSubscription", () => {
 			await enable();
 
 			expect(status.value).toBe(PUSH_SUBSCRIPTION_STATUSES.ERROR);
-			expect(errorMessage.value).toBe("Push notifications could not be enabled. Please try again.");
+			expect(errorMessage.value).toBe("Push notifications could not be enabled: Request failed");
 		});
 
 		test("Shows an error when subscribing fails", async () => {
 			mockRequestPermission.mockResolvedValue("granted");
 			mockSubscribe.mockRejectedValue(new Error("Subscription failed"));
 
-			const { status, enable } = useNotificationSubscription();
+			const { status, errorMessage, enable } = useNotificationSubscription();
 
 			await enable();
 
 			expect(status.value).toBe(PUSH_SUBSCRIPTION_STATUSES.ERROR);
+			expect(errorMessage.value).toBe(
+				"Push notifications could not be enabled: Subscription failed",
+			);
+		});
+
+		test("Falls back to a general error when the failure has no message", async () => {
+			mockRequestPermission.mockResolvedValue("granted");
+			mockSubscribe.mockRejectedValue("failed");
+
+			const { status, errorMessage, enable } = useNotificationSubscription();
+
+			await enable();
+
+			expect(status.value).toBe(PUSH_SUBSCRIPTION_STATUSES.ERROR);
+			expect(errorMessage.value).toBe("Push notifications could not be enabled. Please try again.");
 		});
 	});
 });
