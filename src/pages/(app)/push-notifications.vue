@@ -5,16 +5,22 @@
 		<template #introduction>Manage push notifications for this device.</template>
 	</page-title>
 
-	<div v-if="isAppleTouchDevice && !isStandalone" class="flex flex-col items-start gap-4">
-		<p data-test="push-notifications.home-screen-guidance">
-			To enable notifications on iPhone or iPad, tap Share
-			<icon-share class="-mx-1 inline align-text-top" aria-hidden="true" />
-			and choose Add to Home Screen.
+	<div
+		v-if="isAppleTouchDevice && !isStandalone"
+		class="flex flex-col gap-4"
+		data-test="push-notifications.home-screen-guidance"
+	>
+		<h2 class="text-content-strong text-2xl font-bold">Install the app</h2>
+
+		<p>
+			To enable notifications on iOS, click on "Share"
+			<icon-share class="inline align-text-top" aria-hidden="true" />
+			then "Add to Home Screen".
 		</p>
 
-		<p>Open the app from your Home Screen, log in, and return to this page.</p>
+		<p>Open the new app on your home screen, log in, and come back to this screen.</p>
 
-		<div class="flex w-full flex-col items-center gap-1">
+		<div class="flex w-full flex-col gap-1 max-md:items-center">
 			<img
 				src="/apple-touch-icon.png"
 				data-test="push-notifications.app-icon"
@@ -46,7 +52,7 @@
 			title-tag="h2"
 			:live="false"
 		>
-			<template #title>Something went wrong</template>
+			<template #title>Error</template>
 
 			{{ errorMessage }}
 		</alert-message>
@@ -58,10 +64,9 @@
 			title-tag="h2"
 			:live="false"
 		>
-			<template #title>Notifications blocked</template>
+			<template #title>Blocked</template>
 
-			Notifications are blocked for this site. Allow them in your browser's site settings, then
-			reload this page.
+			Allow notifications for this site in your browser settings, then reload this page.
 		</alert-message>
 
 		<alert-message

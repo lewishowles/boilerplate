@@ -41,7 +41,7 @@
 			</data-table>
 		</content-card-section>
 
-		<content-card-footer class="justify-end">
+		<content-card-footer class="justify-end text-sm">
 			<p class="flex shrink-0 gap-2">
 				<span>Last updated</span>
 				<relative-date v-bind="{ date: lastFetched }" />
