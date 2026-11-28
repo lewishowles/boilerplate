@@ -1,5 +1,5 @@
 import { withAppContext } from "@lewishowles/testing/vue";
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 // Mocked auth API GET method.
 const mockGet = vi.hoisted(() => vi.fn());
@@ -19,8 +19,15 @@ vi.mock("@/composables/api/use-auth-api", () => ({
 	}),
 }));
 
-import { clearCurrentUser, useCurrentUser } from ".";
 import { AUTH_KEYS } from "@/queries/auth/keys.js";
+
+// Clears the cached current user. It is imported fresh before each test,
+// after mock sign-in is turned off, because this module reads that setting
+// when it first loads.
+let clearCurrentUser;
+// The current-user composable, imported fresh before each test for the same
+// reason.
+let useCurrentUser;
 
 /**
  * Create the current-user query wrapper in a Vue app context.
@@ -47,8 +54,15 @@ describe("useCurrentUser", () => {
 		permissions: ["site:view", "site:update"],
 	};
 
-	beforeEach(() => {
+	beforeEach(async () => {
+		vi.stubEnv("VITE_MOCK_AUTH", "false");
+		vi.resetModules();
+		({ clearCurrentUser, useCurrentUser } = await import("."));
 		vi.clearAllMocks();
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
 	});
 
 	describe("Initialisation", () => {

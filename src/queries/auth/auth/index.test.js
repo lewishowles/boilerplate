@@ -32,7 +32,10 @@ vi.mock("@/composables/api/session-reset", () => ({
 	resetAuthSession: mockResetAuthSession,
 }));
 
-import { useAuth } from ".";
+// The auth composable. It is imported fresh before each test, after mock
+// sign-in is turned off, because the current-user query it uses reads that
+// setting when it first loads.
+let useAuth;
 
 /**
  * Create the auth wrapper in a Vue app context.
@@ -45,9 +48,16 @@ function createAuth() {
 }
 
 describe("useAuth", () => {
-	beforeEach(() => {
+	beforeEach(async () => {
+		vi.stubEnv("VITE_MOCK_AUTH", "false");
+		vi.resetModules();
+		({ useAuth } = await import("."));
 		vi.clearAllMocks();
 		mockHasAuthToken.mockReturnValue(false);
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
 	});
 
 	test("Initialises auth state", () => {
@@ -203,7 +213,6 @@ describe("useAuth", () => {
 
 			afterEach(() => {
 				vi.useRealTimers();
-				vi.unstubAllEnvs();
 			});
 
 			test.each([

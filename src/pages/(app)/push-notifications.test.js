@@ -98,7 +98,7 @@ describe("push-notifications", () => {
 			const wrapper = mount();
 
 			expect(wrapper.find('[data-test="push-notifications.permission-required"]').text()).toContain(
-				"Allow them in your browser's site settings, then reload this page.",
+				"Allow notifications for this site in your browser settings, then reload this page.",
 			);
 			expect(wrapper.findComponent({ name: "AlertMessage" }).props()).toMatchObject({
 				live: false,
@@ -156,7 +156,7 @@ describe("push-notifications", () => {
 
 			expect(
 				wrapper.find('[data-test="push-notifications.home-screen-guidance"]').text(),
-			).toContain("Add to Home Screen.");
+			).toContain('then "Add to Home Screen".');
 			expect(wrapper.find('[data-test="push-notifications.app-icon"]').attributes("alt")).toBe(
 				"App home screen icon",
 			);

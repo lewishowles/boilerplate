@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 // Mocked current-user cache-clearing action.
 const mockClearCurrentUser = vi.hoisted(() => vi.fn());
@@ -54,6 +54,7 @@ import authMiddleware from "./auth.js";
 
 describe("authMiddleware", () => {
 	beforeEach(() => {
+		vi.stubEnv("VITE_MOCK_AUTH", "false");
 		vi.clearAllMocks();
 		mockHasAuthToken.mockReturnValue(false);
 
@@ -63,6 +64,10 @@ describe("authMiddleware", () => {
 		};
 
 		mockRefreshCurrentUser.mockResolvedValue(mockCurrentUserEntry.state);
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
 	});
 
 	describe("Protected routes", () => {
