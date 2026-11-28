@@ -34,7 +34,7 @@ export function useListQuery({ domain, mockData, parameters, queryOptions }) {
 	const isMockData = import.meta.env.VITE_MOCK_DATA === "true";
 
 	/**
-	 * Load the list, using fixture data in mock mode after the request is sent.
+	 * Load the list from fixture data in mock mode or from the API otherwise.
 	 *
 	 * @param  {object|undefined}  requestParameters
 	 *     The parameters to send with the request, also used for its cache key.
@@ -46,19 +46,8 @@ export function useListQuery({ domain, mockData, parameters, queryOptions }) {
 	 *     The response with formatted items.
 	 */
 	async function loadList(requestParameters) {
-		// The response from the API request.
-		let response;
-
-		try {
-			response = await api.get(endpoint, requestParameters);
-		} catch (error) {
-			if (!isMockData) {
-				throw error;
-			}
-		}
-
 		// The fixture data in mock mode, otherwise the API response.
-		const listResponse = isMockData ? mockData : response;
+		const listResponse = isMockData ? mockData : await api.get(endpoint, requestParameters);
 		// The items from the response before formatting.
 		const items = getPropertyValue(listResponse, "items");
 

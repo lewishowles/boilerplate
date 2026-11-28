@@ -32,7 +32,7 @@ To make a key pair, run `npx web-push generate-vapid-keys`. It prints a public k
 
 In development builds only, set `VITE_MOCK_AUTH=true` to sign in as the sample user in `src/queries/auth/current-user/index.js` without calling the API.
 
-Set `VITE_MOCK_DATA=true` to show sample data in list pages made by the domain generator. Each list query still calls the API first, then shows the sample data in `src/queries/<name>/mock.js` whether the request succeeds or fails. A failed request does not show an error in mock mode. With any other value, a failed request shows an error as normal.
+Set `VITE_MOCK_DATA=true` to show the sample data from `src/queries/<name>/mock.js` in list pages made by the domain generator, without contacting the API. With any other value, list pages load from the API and show request errors as normal.
 
 Add another grouped API by defining one environment value and a named adapter:
 

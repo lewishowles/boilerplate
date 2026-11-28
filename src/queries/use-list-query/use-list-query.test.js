@@ -1,5 +1,6 @@
 import { useListQuery } from "./use-list-query";
 import { withAppContext } from "@lewishowles/testing/vue";
+import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { nextTick, ref } from "vue";
 
@@ -179,7 +180,7 @@ describe("useListQuery", () => {
 		},
 	);
 
-	test("Returns fixture data after sending a request in mock mode", async () => {
+	test("Returns fixture data in mock mode without sending a request", async () => {
 		vi.stubEnv("VITE_MOCK_DATA", "true");
 
 		// The fixture response returned in mock mode.
@@ -190,11 +191,9 @@ describe("useListQuery", () => {
 			mockData,
 		});
 
-		get.mockRejectedValue(new Error("Request failed"));
-
 		await refetch(true);
 
-		expect(get).toHaveBeenCalledWith("records", undefined);
+		expect(get).not.toHaveBeenCalled();
 		expect(items.value).toEqual([{ id: "fixture", derived: {} }]);
 		expect(totalRows.value).toBe(3);
 	});
@@ -270,21 +269,26 @@ describe("useListQuery", () => {
 		// The list API request and the formatted fixture items.
 		const { get, items } = createList({ mockData: { items: [{ id: "fixture" }] } });
 
-		await vi.waitFor(() => expect(get).toHaveBeenCalledWith("records", undefined));
-
 		await vi.waitFor(() => expect(items.value).toEqual([{ id: "fixture", derived: {} }]));
+
+		expect(get).not.toHaveBeenCalled();
 	});
 
 	test("Respects a caller's disabled option in mock-data mode", async () => {
 		vi.stubEnv("VITE_MOCK_DATA", "true");
 		mockCurrentUser.haveUser.value = false;
 
-		// The list API request while the caller disables the query.
-		const { get } = createList({ queryOptions: { enabled: false, key: ["records", "list"] } });
+		// The fixture list stays unloaded while the caller disables the query.
+		const { format, items } = createList({
+			mockData: { items: [{ id: "fixture" }] },
+			queryOptions: { enabled: false, key: ["records", "list"] },
+		});
 
 		await nextTick();
+		await flushPromises();
 
-		expect(get).not.toHaveBeenCalled();
+		expect(items.value).toEqual([]);
+		expect(format).not.toHaveBeenCalled();
 	});
 
 	test("Rejects with the request error when mock mode is disabled", async () => {
