@@ -146,6 +146,21 @@ export default function createXanoApi({ client, groupId, requireGroupId = false 
 	}
 
 	/**
+	 * Perform a PUT request.
+	 *
+	 * @param  {string}  endpoint
+	 *     API endpoint path.
+	 * @param  {object}  parameters
+	 *     Request body parameters.
+	 *
+	 * @returns  {Promise<object>}
+	 *     The parsed Xano response body.
+	 */
+	async function put(endpoint, parameters) {
+		return makeApiCall("put", endpoint, parameters);
+	}
+
+	/**
 	 * Perform a DELETE request.
 	 *
 	 * @param  {string}  endpoint
@@ -263,6 +278,7 @@ export default function createXanoApi({ client, groupId, requireGroupId = false 
 		isUnauthorisedError,
 		patch,
 		post,
+		put,
 		/**
 		 * Store the auth token through the Xano client.
 		 *

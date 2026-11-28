@@ -90,6 +90,32 @@ describe("createXanoApi", () => {
 		expect(api.isReady.value).toBe(true);
 	});
 
+	test("Sends PUT requests with the body through the Xano client", async () => {
+		// Request body sent to the Xano client.
+		const parameters = { name: "Ada" };
+		// Body returned by the Xano client.
+		const body = { id: 1, name: "Ada" };
+
+		// Mock used to observe Xano PUT requests.
+		const mockPut = vi.fn().mockResolvedValue({
+			/**
+			 * Provide the saved record from the Xano response stub.
+			 *
+			 * @returns  {object}
+			 *     The saved record.
+			 */
+			getBody: () => body,
+		});
+
+		// Xano API adapter under test.
+		const api = createXanoApi({ client: { put: mockPut } });
+
+		await expect(api.put("widgets/1", parameters)).resolves.toEqual(body);
+
+		expect(mockPut).toHaveBeenCalledWith("/widgets/1", parameters);
+		expect(api.isReady.value).toBe(true);
+	});
+
 	test("Throws an API error with the status and body from a Xano request error", async () => {
 		// Failed Xano response body.
 		const body = { message: "Request failed" };

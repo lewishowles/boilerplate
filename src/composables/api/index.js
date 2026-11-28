@@ -153,6 +153,22 @@ export default function useApi() {
 	}
 
 	/**
+	 * Perform a PUT request.
+	 *
+	 * @param  {string}  endpoint
+	 *     API endpoint path.
+	 * @param  {object}  parameters
+	 *     Request body parameters.
+	 *
+	 * @returns  {Promise<object|string|undefined>}
+	 *     The parsed response body, raw text when it is not JSON, or undefined
+	 *     when the body is empty.
+	 */
+	async function put(endpoint, parameters) {
+		return makeApiCall("put", endpoint, parameters);
+	}
+
+	/**
 	 * Build the final request URL.
 	 *
 	 * @param  {string}  endpoint
@@ -346,6 +362,7 @@ export default function useApi() {
 		isUnauthorisedError,
 		patch,
 		post,
+		put,
 		setAuthToken,
 		setBaseUrl,
 	};

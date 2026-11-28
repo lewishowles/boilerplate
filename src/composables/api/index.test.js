@@ -146,6 +146,7 @@ describe("useApi (fetch)", () => {
 		test.for([
 			["POST", "post", { name: "Ada" }, { "Content-Type": "application/json" }, '{"name":"Ada"}'],
 			["PATCH", "patch", { name: "Ada" }, { "Content-Type": "application/json" }, '{"name":"Ada"}'],
+			["PUT", "put", { name: "Ada" }, { "Content-Type": "application/json" }, '{"name":"Ada"}'],
 			["DELETE", "delete", undefined, undefined, undefined],
 		])(
 			"Performs %s requests through the matching method",
