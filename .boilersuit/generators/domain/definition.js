@@ -3,7 +3,11 @@ import { {{ NAME | constant }}_KEYS } from "./keys.js";
 
 import {{ API_COMPOSABLE }} from "{{ API_IMPORT }}";
 
-// Shared API settings for {{ NAME | words }} queries and actions.
+/**
+ * Shared API settings for {{ NAME | words }} queries and actions.
+ *
+ * @type {import("@/queries/use-record-query/use-record-query").RecordDomain}
+ */
 export const {{ NAME | camel }}Domain = {
 	// The API client for {{ NAME | words }} requests.
 	api: {{ API_COMPOSABLE }}(),
@@ -17,4 +21,10 @@ export const {{ NAME | camel }}Domain = {
 	format: format{{ SINGULAR_NAME | pascal }},
 	// Shapes submitted form values for the API; edit it in helpers.js.
 	prepare: format{{ SINGULAR_NAME | pascal }}ForApi,
+	// Routes for loading and saving one {{ SINGULAR_NAME | words }} record.
+	routes: {
+		read: { method: "GET", path: "{{ ENDPOINT }}/{id}" },
+		create: { method: "POST", path: "{{ ENDPOINT }}" },
+		update: { method: "PATCH", path: "{{ ENDPOINT }}/{id}" },
+	},
 };

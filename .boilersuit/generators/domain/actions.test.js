@@ -2,7 +2,7 @@ import { use{{ SINGULAR_NAME | pascal }}Actions } from ".";
 import { {{ NAME | camel }}Domain } from "./definition.js";
 import { setupConsole } from "@lewishowles/testing/vitest";
 import { withAppContext } from "@lewishowles/testing/vue";
-import { afterEach, describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
 
@@ -23,7 +23,13 @@ function create{{ SINGULAR_NAME | pascal }}Actions() {
 describe("{{ SINGULAR_NAME | words }} actions", () => {
 	setupConsole();
 
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vi.stubEnv("VITE_MOCK_DATA", "false");
+	});
+
 	afterEach(() => {
+		vi.unstubAllEnvs();
 		vi.restoreAllMocks();
 	});
 
@@ -65,5 +71,17 @@ describe("{{ SINGULAR_NAME | words }} actions", () => {
 		expect({{ MOCK_API_NAME }}.patch).toHaveBeenCalledWith("{{ ENDPOINT }}/item-123", {
 			name: "Updated example",
 		});
+	});
+
+	test("Returns the sample record for a create without an API request", async () => {
+		vi.stubEnv("VITE_MOCK_DATA", "true");
+
+		const { create{{ SINGULAR_NAME | pascal }} } = create{{ SINGULAR_NAME | pascal }}Actions();
+
+		await expect(create{{ SINGULAR_NAME | pascal }}({ name: "Example" })).resolves.toEqual({
+			{{ ID_NAME }}: 1,
+		});
+
+		expect({{ MOCK_API_NAME }}.post).not.toHaveBeenCalled();
 	});
 });

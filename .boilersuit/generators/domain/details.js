@@ -1,26 +1,27 @@
+import { useRecordQuery } from "@/queries/use-record-query/use-record-query";
 import { {{ NAME | camel }}Domain } from "./definition.js";
-import { useDetailQuery } from "@/queries/use-detail-query/use-detail-query";
+import { mock{{ SINGULAR_NAME | pascal }} } from "./mock.js";
 
 /**
- * Provide access to a {{ SINGULAR_NAME | words }} record.
+ * Load one {{ SINGULAR_NAME | words }} record through its read route.
  *
- * @param  {string|Ref<string>}  {{ ID_NAME }}
- *     The {{ SINGULAR_NAME | words }} ID. No request is sent while it is empty.
+ * @param  {string|number|Ref<string|number>}  {{ ID_NAME }}
+ *     The {{ SINGULAR_NAME | words }} ID. No request is sent while it is invalid.
  *
  * @returns  {object}
- *     The query state, the {{ SINGULAR_NAME | words }} record, and whether it has loaded.
+ *     The query state, the {{ SINGULAR_NAME | words }} record, and whether one was found.
  */
 export function use{{ SINGULAR_NAME | pascal }}({{ ID_NAME }}) {
-	// The shared detail state. The record and whether it has loaded are
-	// returned below under this domain's names.
-	const { haveRecord, record, ...current{{ SINGULAR_NAME | pascal }} } = useDetailQuery({
+	// The record query, which returns this domain's sample record in sample mode.
+	const currentRecord = useRecordQuery({
 		domain: {{ NAME | camel }}Domain,
 		id: {{ ID_NAME }},
+		mockRecord: mock{{ SINGULAR_NAME | pascal }},
 	});
 
 	return {
-		...current{{ SINGULAR_NAME | pascal }},
-		have{{ SINGULAR_NAME | pascal }}: haveRecord,
-		{{ SINGULAR_NAME | camel }}: record,
+		...currentRecord,
+		have{{ SINGULAR_NAME | pascal }}: currentRecord.haveRecord,
+		{{ SINGULAR_NAME | camel }}: currentRecord.record,
 	};
 }

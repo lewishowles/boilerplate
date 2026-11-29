@@ -11,7 +11,7 @@ export const {{ NAME | constant }}_KEYS = {
 	/**
 	 * Build the cache key for a {{ SINGULAR_NAME | words }} record.
 	 *
-	 * @param  {string}  {{ ID_NAME }}
+	 * @param  {string|number}  {{ ID_NAME }}
 	 *     The record ID to include in the key.
 	 *
 	 * @returns  {object[]}

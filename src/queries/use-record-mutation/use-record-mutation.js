@@ -11,7 +11,7 @@ import { toValue } from "vue";
  *
  * @param  {object}  options
  *     The table settings and mock result.
- * @param  {object}  options.domain
+ * @param  {import("@/queries/use-record-query/use-record-query").RecordDomain}  options.domain
  *     The table's API, routes, ID name, mapper and cache keys.
  * @param  {object}  options.mockRecord
  *     The result returned for a mock create request.

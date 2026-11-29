@@ -1,7 +1,7 @@
 import { {{ NAME | constant }}_KEYS, use{{ SINGULAR_NAME | pascal }} } from ".";
 import { setupConsole } from "@lewishowles/testing/vitest";
 import { withAppContext } from "@lewishowles/testing/vue";
-import { describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
 
@@ -24,6 +24,15 @@ function create{{ SINGULAR_NAME | pascal }}({{ ID_NAME }} = "item-123") {
 
 describe("{{ SINGULAR_NAME | words }} details", () => {
 	setupConsole();
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vi.stubEnv("VITE_MOCK_DATA", "false");
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
 
 	// Response returned by the details request.
 	const sampleResponse = {
@@ -54,6 +63,18 @@ describe("{{ SINGULAR_NAME | words }} details", () => {
 			expect(query.isInitialLoading.value).toBe(false);
 			expect(query.isReady.value).toBe(true);
 			expect(query.isRefreshing.value).toBe(false);
+		});
+
+		test("Loads the sample record without an API request", async () => {
+			vi.stubEnv("VITE_MOCK_DATA", "true");
+
+			const query = create{{ SINGULAR_NAME | pascal }}(1);
+
+			await query.refetch(true);
+
+			expect(query.{{ SINGULAR_NAME | camel }}.value).toEqual({ {{ ID_NAME }}: 1, derived: {} });
+			expect(query.have{{ SINGULAR_NAME | pascal }}.value).toBe(true);
+			expect({{ MOCK_API_NAME }}.get).not.toHaveBeenCalled();
 		});
 	});
 });

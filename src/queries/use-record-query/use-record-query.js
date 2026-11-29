@@ -5,11 +5,50 @@ import { isNonEmptyObject } from "@lewishowles/helpers/object";
 import { computed, toValue } from "vue";
 
 /**
+ * One API route used to load or save a record.
+ *
+ * @typedef  {object}  RecordRoute
+ * @property  {string}  method
+ * The HTTP method, which the resource's API client must provide, such as "GET".
+ * @property  {string}  path
+ * The API path. A single-record path has one placeholder for the ID, such as
+ * `books/{id}`.
+ */
+
+/**
+ * The settings a resource shares between its list, record query and save
+ * actions.
+ *
+ * @typedef  {object}  RecordDomain
+ * @property  {object}  api
+ * The API client, with a method for each route's HTTP method.
+ * @property  {string}  endpoint
+ * The base path for list requests.
+ * @property  {(record: object) => object}  format
+ * Turns a raw API record into the shape pages use. Loaded records pass through
+ * it; save actions return the raw API response.
+ * @property  {string}  idName
+ * The name of the field that holds the record ID. A valid ID is a non-empty
+ * string or a finite number.
+ * @property  {{root: unknown[], list: (...args: unknown[]) => unknown[], byId: (id: string|number) => unknown[]}}  keys
+ * The cache keys. Every list and record key starts with the root key, so a save
+ * marks all of the resource's lists and records out of date. Only those on
+ * screen reload straight away.
+ * @property  {(values: object) => object}  prepare
+ * Turns a copy of the submitted form values into the request body. Updates
+ * leave the ID out of the body.
+ * @property  {{read?: RecordRoute, create?: RecordRoute, update?: RecordRoute}}  routes
+ * The routes for loading, creating and updating one record. An action without a
+ * route fails when used. In sample mode, only ID 1 loads the sample record, and
+ * saves log the request without storing anything.
+ */
+
+/**
  * Load one record through the table's read route.
  *
  * @param  {object}  options
  *     The table settings, record ID and sample record.
- * @param  {object}  options.domain
+ * @param  {RecordDomain}  options.domain
  *     The table's API, route, keys and record formatter.
  * @param  {string|number|Ref<string|number>}  options.id
  *     No request is sent until it is a valid record ID.
