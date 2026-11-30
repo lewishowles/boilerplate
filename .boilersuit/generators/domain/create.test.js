@@ -6,8 +6,9 @@ import { createPinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
-import {{ SINGULAR_NAME | pascal }}Form from "@/components/{{ NAME | kebab }}/{{ SINGULAR_NAME | kebab }}-form/{{ SINGULAR_NAME | kebab }}-form.vue";
+
 import CreatePage from "./create.vue";
+import {{ SINGULAR_NAME | pascal }}Form from "@/components/{{ NAME | kebab }}/{{ SINGULAR_NAME | kebab }}-form/{{ SINGULAR_NAME | kebab }}-form.vue";
 
 // Records where the page navigates after a save.
 const mockRouter = vi.hoisted(() => ({ push: vi.fn() }));
