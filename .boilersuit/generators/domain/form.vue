@@ -1,5 +1,5 @@
 <template>
-	<form-wrapper v-model="formData" v-bind="{ fields }" class="max-w-2xl">
+	<form-wrapper v-model="formData" v-bind="{ fields, status }" class="max-w-2xl">
 		<content-card>
 			<content-card-section class="p-8">
 				<form-fieldset>
@@ -31,6 +31,14 @@ defineProps({
 	editing: {
 		type: Boolean,
 		default: false,
+	},
+	/**
+	 * The latest save result, shown beside the submit button. Pass an object
+	 * with a `type` of "success", "error" or "info" and a `message`.
+	 */
+	status: {
+		type: Object,
+		default: null,
 	},
 });
 

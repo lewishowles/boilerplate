@@ -29,6 +29,19 @@ describe("{{ SINGULAR_NAME | kebab }}-form", () => {
 		expect(wrapper.get('button[type="submit"]').text()).toBe("Save changes");
 	});
 
+	test("Passes save feedback to the form wrapper", () => {
+		const status = { type: "error", message: "Unable to save this record." };
+
+		const wrapper = mount({
+			props: {
+				modelValue: { name: "Example" },
+				status,
+			},
+		});
+
+		expect(wrapper.getComponent({ name: "FormWrapper" }).props("status")).toEqual(status);
+	});
+
 	test("Asks for a name before submitting", async () => {
 		const submit = vi.fn().mockResolvedValue();
 
