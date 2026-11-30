@@ -39,7 +39,7 @@ import { computed, toValue } from "vue";
  * leave the ID out of the body.
  * @property  {{read?: RecordRoute, create?: RecordRoute, update?: RecordRoute}}  routes
  * The routes for loading, creating and updating one record. An action without a
- * route fails when used. In sample mode, only ID 1 loads the sample record, and
+ * route fails when used. In sample mode, matching IDs load sample rows, and
  * saves log the request without storing anything.
  */
 
@@ -47,20 +47,20 @@ import { computed, toValue } from "vue";
  * Load one record through the table's read route.
  *
  * @param  {object}  options
- *     The table settings, record ID and sample record.
+ *     The table settings, record ID and sample rows.
  * @param  {RecordDomain}  options.domain
  *     The table's API, route, keys and record formatter.
  * @param  {string|number|Ref<string|number>}  options.id
  *     No request is sent until it is a valid record ID.
- * @param  {object}  options.mockRecord
- *     The sample record for ID 1 in mock mode.
+ * @param  {object[]}  options.mockItems
+ *     The sample rows available in mock mode.
  *
  * @returns  {object}
  *     The query state, record and whether a record was found.
  */
-export function useRecordQuery({ domain, id, mockRecord }) {
+export function useRecordQuery({ domain, id, mockItems }) {
 	// The API settings and route for this record.
-	const { api, format, keys, routes } = domain;
+	const { api, format, idName, keys, routes } = domain;
 	// Mock mode returns a sample record without making a request.
 	const isMockData = import.meta.env.VITE_MOCK_DATA === "true";
 
@@ -94,9 +94,13 @@ export function useRecordQuery({ domain, id, mockRecord }) {
 						throw new Error("This table has no read endpoint.");
 					}
 
-					// Mock mode loads the sample record for ID 1 only.
+					// Mock mode loads the sample row with the requested ID.
 					if (isMockData) {
-						return String(recordId) === "1" ? format(mockRecord) : null;
+						// The sample row whose ID matches the requested one, if
+						// any.
+						const mockRecord = mockItems.find((row) => String(row[idName]) === String(recordId));
+
+						return mockRecord ? format(mockRecord) : null;
 					}
 
 					try {

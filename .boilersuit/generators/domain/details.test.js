@@ -65,15 +65,27 @@ describe("{{ SINGULAR_NAME | words }} details", () => {
 			expect(query.isRefreshing.value).toBe(false);
 		});
 
-		test("Loads the sample record without an API request", async () => {
+		test("Loads a matching sample row without an API request", async () => {
 			vi.stubEnv("VITE_MOCK_DATA", "true");
 
-			const query = create{{ SINGULAR_NAME | pascal }}(1);
+			const query = create{{ SINGULAR_NAME | pascal }}(5);
 
 			await query.refetch(true);
 
-			expect(query.{{ SINGULAR_NAME | camel }}.value).toEqual({ {{ ID_NAME }}: 1, derived: {} });
+			expect(query.{{ SINGULAR_NAME | camel }}.value).toEqual({ {{ ID_NAME }}: 5, name: "Sample name 5", derived: {} });
 			expect(query.have{{ SINGULAR_NAME | pascal }}.value).toBe(true);
+			expect({{ MOCK_API_NAME }}.get).not.toHaveBeenCalled();
+		});
+
+		test("Leaves an unknown sample row as not found", async () => {
+			vi.stubEnv("VITE_MOCK_DATA", "true");
+
+			const query = create{{ SINGULAR_NAME | pascal }}(6);
+
+			await query.refetch(true);
+
+			expect(query.{{ SINGULAR_NAME | camel }}.value).toBeNull();
+			expect(query.have{{ SINGULAR_NAME | pascal }}.value).toBe(false);
 			expect({{ MOCK_API_NAME }}.get).not.toHaveBeenCalled();
 		});
 	});

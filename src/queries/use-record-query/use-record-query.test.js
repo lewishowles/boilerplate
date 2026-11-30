@@ -43,13 +43,21 @@ function createRecordQuery({
 	const domain = {
 		api: { get, post },
 		format,
+		idName: "book_id",
 		keys: { byId: (recordId) => ["books", recordId] },
 		routes,
 	};
 
 	// The query created inside the app context.
 	const query = withAppContext(() =>
-		useRecordQuery({ domain, id, mockRecord: { title: "Sample book" } }),
+		useRecordQuery({
+			domain,
+			id,
+			mockItems: [
+				{ book_id: 1, title: "First sample book" },
+				{ book_id: 2, title: "Second sample book" },
+			],
+		}),
 	);
 
 	return { ...query, format, get, post };
@@ -106,22 +114,27 @@ describe("useRecordQuery", () => {
 		expect(record.value).toEqual({ title: "Book", formatted: true });
 	});
 
-	test("Returns a formatted sample only for ID 1 in mock mode", async () => {
+	test("Loads matching sample rows in mock mode without an API request", async () => {
 		vi.stubEnv("VITE_MOCK_DATA", "true");
 
 		const { get, record, refetch } = createRecordQuery();
 
 		await refetch(true);
 
-		expect(record.value).toEqual({ title: "Sample book", formatted: true });
+		expect(record.value).toEqual({ book_id: 1, title: "First sample book", formatted: true });
 		expect(get).not.toHaveBeenCalled();
 
-		// A second query for a record outside the sample data.
+		// A second query for another sample row.
 		const other = createRecordQuery({ id: "2" });
 
 		await other.refetch(true);
 
-		expect(other.record.value).toBeNull();
+		expect(other.record.value).toEqual({
+			book_id: 2,
+			title: "Second sample book",
+			formatted: true,
+		});
+		expect(other.get).not.toHaveBeenCalled();
 	});
 
 	test("Returns null for a missing sample without formatting it", async () => {
@@ -129,7 +142,7 @@ describe("useRecordQuery", () => {
 
 		// A formatter that fails when given null.
 		const formatter = vi.fn((record) => ({ title: record.title }));
-		const { format, record, refetch } = createRecordQuery({ id: "2", formatter });
+		const { format, record, refetch } = createRecordQuery({ id: "3", formatter });
 
 		await refetch(true);
 

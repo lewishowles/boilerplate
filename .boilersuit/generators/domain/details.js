@@ -1,5 +1,5 @@
 import { {{ NAME | camel }}Domain } from "./definition.js";
-import { mock{{ SINGULAR_NAME | pascal }} } from "./mock.js";
+import { mock{{ NAME | pascal }} } from "./mock.js";
 import { useRecordQuery } from "@/queries/use-record-query/use-record-query";
 
 /**
@@ -12,11 +12,11 @@ import { useRecordQuery } from "@/queries/use-record-query/use-record-query";
  *     The query state, the {{ SINGULAR_NAME | words }} record, and whether one was found.
  */
 export function use{{ SINGULAR_NAME | pascal }}({{ ID_NAME }}) {
-	// Loads the record, or this domain's sample record in sample mode.
+	// Loads the record, or the matching sample row in sample mode.
 	const currentRecord = useRecordQuery({
 		domain: {{ NAME | camel }}Domain,
 		id: {{ ID_NAME }},
-		mockRecord: mock{{ SINGULAR_NAME | pascal }},
+		mockItems: mock{{ NAME | pascal }}.items,
 	});
 
 	return {

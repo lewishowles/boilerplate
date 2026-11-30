@@ -80,6 +80,7 @@ describe("{{ SINGULAR_NAME | words }} actions", () => {
 
 		await expect(create{{ SINGULAR_NAME | pascal }}({ name: "Example" })).resolves.toEqual({
 			{{ ID_NAME }}: 1,
+			name: "Sample name 1",
 		});
 
 		expect({{ MOCK_API_NAME }}.post).not.toHaveBeenCalled();
