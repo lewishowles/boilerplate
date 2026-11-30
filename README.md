@@ -32,7 +32,7 @@ To make a key pair, run `npx web-push generate-vapid-keys`. It prints a public k
 
 In development builds only, set `VITE_MOCK_AUTH=true` to sign in as the sample user in `src/queries/auth/current-user/index.js` without calling the API.
 
-Set `VITE_MOCK_DATA=true` to show the sample data from `src/queries/<name>/mock.js` in list pages made by the domain generator, without contacting the API. With any other value, list pages load from the API and show request errors as normal.
+Set `VITE_MOCK_DATA=true` to show sample data from `src/queries/<name>/mock.js` on generated list pages and on the edit page for the record with ID 1. Create and update saves are logged to the console without being stored, and generated pages send no API requests. With any other value, generated pages use the API and show request errors as normal.
 
 Add another grouped API by defining one environment value and a named adapter:
 
@@ -84,6 +84,7 @@ The router's auth guard (`src/router/middleware/auth.js`) only checks for a trut
 - `SINGULAR_NAME`: item name, singular lowercase kebab-case. Drives detail queries, actions, routes, and the starter form.
 - `ENDPOINT`: API endpoint without a leading slash, such as `users` or `account/profile`.
 - `ID_NAME`: item ID parameter name, camelCase. Used by detail queries, generated routes, and the update action.
+- `LABEL_FIELD`: row label field, default `name`. It names each row's View link for screen readers, falling back to the record ID when the field is empty.
 - `API_TYPE`: API helper and import mapping. The default is `fetch`; choose `xano` or `xano-grouped` when the project uses one of those API clients.
 
 ### Variants
@@ -112,6 +113,7 @@ boilersuit generate domain --variant server \
 	--field SINGULAR_NAME=user \
 	--field ENDPOINT=users \
 	--field ID_NAME=userId \
+	--field LABEL_FIELD=name \
 	--field API_TYPE=xano-grouped
 ```
 
@@ -129,9 +131,13 @@ For a request the domain's routes don't cover, import the definition from the qu
 
 The generated list query uses `useListQuery` for its request, mock data, record formatting, and result state. If a collection needs different list behaviour, edit its generated `list.js` to use `useQueryWrapper` directly. Keep the domain definition for the API client, endpoint, cache keys, and formatter, and keep the generated function's public return names for its pages and components.
 
+Server lists send `page`, `per_page` (10), and `search`. When a column is sorted, they also send `sort_by` with the column name and `sort_order` as `asc` or `desc`; both sort fields are left out when no column is sorted. Each row links to its record's edit page using the field named by `ID_NAME`.
+
 Lists send the signed-in user's site, site group or organisation filter. They wait for the user to load, so lists do not load for signed-out visitors. With `VITE_MOCK_DATA=true`, lists skip that wait and can show sample data without a signed-in user.
 
 The generated details query uses `useRecordQuery` to load and format a record through the definition's read route. In sample mode, it loads the sample record for ID 1 without an API request. If a record only needs a different method or path, edit its read route in the definition. If it needs something a route cannot express, such as query parameters, edit its generated `details.js` to use `useQueryWrapper` directly. Keep the generated function's public return names for its pages and components.
+
+Generated create and edit pages use `useRecordSave` (`src/composables/forms/use-record-save.js`) to show success and error messages beside the form's submit button. Repeated submits for the same record share one running save. After creation, the app opens the new record's edit page using the create response's `ID_NAME` field. On edit, `buildUpdatePayload` (`src/helpers/forms/build-update-payload.js`) sends required fields and changed fields, leaving out an empty password. The edit page's `updateFields` list starts with required `name`; add new form inputs to this list, mark those that must always be sent as required, and mark a password input with `fieldType: "password"`. The edit page shows loading, not-found, and load-error states, with a retry button for load errors.
 
 The generated create action uses `useRecordMutation` to send prepared form values through the definition's create route and refresh its cached queries after the request settles. The generated `use<Item>Actions()` function exposes `create<Item>` to forms. `prepare` receives a shallow copy of the submitted values, so it can add, rename, or remove top-level fields without changing the form's values. Replace nested objects and arrays rather than editing them, because the form still shares those.
 
