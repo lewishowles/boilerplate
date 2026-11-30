@@ -3,9 +3,6 @@ import { {{ NAME | constant }}_KEYS } from "./keys.js";
 
 import {{ API_COMPOSABLE }} from "{{ API_IMPORT }}";
 
-/**
- * @type {import("@/queries/use-record-query/use-record-query").RecordDomain}
- */
 // Shared API settings for {{ NAME | words }} queries and actions.
 export const {{ NAME | camel }}Domain = {
 	// The API client for {{ NAME | words }} requests.
