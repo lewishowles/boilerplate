@@ -15,16 +15,14 @@ import { toValue } from "vue";
  *     The table's API, routes, ID name, mapper and cache keys.
  * @param  {object}  options.mockRecord
  *     The result returned for a mock create request.
- * @param  {string}  options.recordName
- *     The record name shown in mock logs, such as library book.
  *
  * @returns  {object}
  *     The create and update mutations with their state.
  */
-export function useRecordMutation({ domain, mockRecord, recordName }) {
+export function useRecordMutation({ domain, mockRecord }) {
 	// The API settings and routes for both record requests.
 	const { api, idName, keys, prepare, routes } = domain;
-	// Mock mode logs each prepared request and returns a sample result.
+	// Sample mode logs each prepared request and returns a sample result.
 	const isMockData = import.meta.env.VITE_MOCK_DATA === "true";
 
 	// The create mutation refreshes the list cache when it settles.
@@ -40,7 +38,7 @@ export function useRecordMutation({ domain, mockRecord, recordName }) {
 		 *     The created record.
 		 */
 		mutation: (parameters) =>
-			createRecord({ api, isMockData, mockRecord, parameters, prepare, recordName, routes }),
+			createRecord({ api, isMockData, mockRecord, parameters, prepare, routes }),
 	});
 
 	// The update mutation refreshes the list and record caches.
@@ -64,8 +62,7 @@ export function useRecordMutation({ domain, mockRecord, recordName }) {
 		 * @returns  {Promise<object>}
 		 *     The updated record.
 		 */
-		mutation: (variables) =>
-			updateRecord({ api, idName, isMockData, prepare, recordName, routes, variables }),
+		mutation: (variables) => updateRecord({ api, idName, isMockData, prepare, routes, variables }),
 	});
 
 	return { create, update };
@@ -86,8 +83,6 @@ export function useRecordMutation({ domain, mockRecord, recordName }) {
  *     The values submitted by the create form.
  * @param  {Function}  options.prepare
  *     The table's form value mapper.
- * @param  {string}  options.recordName
- *     The record name shown in mock logs, such as library book.
  * @param  {object}  options.routes
  *     The table's record routes.
  *
@@ -97,7 +92,7 @@ export function useRecordMutation({ domain, mockRecord, recordName }) {
  * @returns  {Promise<object>}
  *     The created record or sample record.
  */
-function createRecord({ api, isMockData, mockRecord, parameters, prepare, recordName, routes }) {
+function createRecord({ api, isMockData, mockRecord, parameters, prepare, routes }) {
 	if (!routes?.create) {
 		throw new Error("This table has no create endpoint.");
 	}
@@ -106,7 +101,7 @@ function createRecord({ api, isMockData, mockRecord, parameters, prepare, record
 	const body = prepare({ ...toValue(parameters) });
 
 	if (isMockData) {
-		console.info(`Mock create ${recordName}`, {
+		console.info("Sample mode is on, so nothing was saved.", {
 			method: routes.create.method,
 			path: routes.create.path,
 			body,
@@ -131,8 +126,6 @@ function createRecord({ api, isMockData, mockRecord, parameters, prepare, record
  *     Whether to log the request instead of sending it.
  * @param  {Function}  options.prepare
  *     The table's form value mapper.
- * @param  {string}  options.recordName
- *     The record name shown in mock logs, such as library book.
  * @param  {object}  options.routes
  *     The table's record routes.
  * @param  {object|Ref<object>}  options.variables
@@ -144,7 +137,7 @@ function createRecord({ api, isMockData, mockRecord, parameters, prepare, record
  * @returns  {Promise<object>}
  *     The updated record or mock success result.
  */
-function updateRecord({ api, idName, isMockData, prepare, recordName, routes, variables }) {
+function updateRecord({ api, idName, isMockData, prepare, routes, variables }) {
 	if (!routes?.update) {
 		throw new Error("This table has no update endpoint.");
 	}
@@ -162,7 +155,7 @@ function updateRecord({ api, idName, isMockData, prepare, recordName, routes, va
 	const path = insertPathId(routes.update.path, id);
 
 	if (isMockData) {
-		console.info(`Mock update ${recordName}`, {
+		console.info("Sample mode is on, so nothing was saved.", {
 			method: routes.update.method,
 			path,
 			body,

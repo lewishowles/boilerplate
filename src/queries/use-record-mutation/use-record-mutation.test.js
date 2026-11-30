@@ -58,9 +58,7 @@ function createRecordMutation({
 	};
 
 	// The mutations created inside the app context.
-	const mutations = withAppContext(() =>
-		useRecordMutation({ domain, mockRecord: { book_id: 1 }, recordName: "book" }),
-	);
+	const mutations = withAppContext(() => useRecordMutation({ domain, mockRecord: { book_id: 1 } }));
 
 	return { ...mutations, patch, post, prepare, put };
 }
@@ -171,12 +169,12 @@ describe("useRecordMutation", () => {
 			success: true,
 		});
 
-		expect(info).toHaveBeenCalledWith("Mock create book", {
+		expect(info).toHaveBeenCalledWith("Sample mode is on, so nothing was saved.", {
 			method: "POST",
 			path: "/books/new",
 			body: { title: "New book", prepared: true },
 		});
-		expect(info).toHaveBeenCalledWith("Mock update book", {
+		expect(info).toHaveBeenCalledWith("Sample mode is on, so nothing was saved.", {
 			method: "PUT",
 			path: "/books/4",
 			body: { title: "Edited book", prepared: true },

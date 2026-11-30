@@ -13,7 +13,6 @@ export function use{{ SINGULAR_NAME | pascal }}Actions() {
 	const { create, update } = useRecordMutation({
 		domain: {{ NAME | camel }}Domain,
 		mockRecord: mock{{ SINGULAR_NAME | pascal }},
-		recordName: "{{ SINGULAR_NAME | words }}",
 	});
 
 	return {

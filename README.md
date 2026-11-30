@@ -32,7 +32,7 @@ To make a key pair, run `npx web-push generate-vapid-keys`. It prints a public k
 
 In development builds only, set `VITE_MOCK_AUTH=true` to sign in as the sample user in `src/queries/auth/current-user/index.js` without calling the API.
 
-Set `VITE_MOCK_DATA=true` to show five sample rows from `src/queries/<name>/mock.js` on generated list pages. Each sample row opens on its edit page. Create and update saves are logged to the console without being stored, and generated pages send no API requests. With any other value, generated pages use the API and show request errors as normal.
+Set `VITE_MOCK_DATA=true` to show five sample rows from `src/queries/<name>/mock.js` on generated list pages. Each sample row opens on its edit page. Create and update saves log "Sample mode is on, so nothing was saved." with the request details; generated pages send no API requests. With any other value, generated pages use the API and show request errors as normal.
 
 Add another grouped API by defining one environment value and a named adapter:
 
