@@ -88,14 +88,14 @@ describe("{{ NAME | words }} table", () => {
 			expect(isRefreshing.value).toBe(false);
 			expect(lastFetched.value).toEqual(new Date("2026-01-01T00:00:00.000Z"));
 			expect(page.value).toBe(1);
-			expect(parameters.value).toEqual({ page: 1, search: "", sort: null });
+			expect(parameters.value).toEqual({ page: 1, per_page: 10, search: "" });
 			expect(refetch).toBeTypeOf("function");
 			expect(search.value).toBe("");
 			expect(sort.value).toBe(null);
 			expect(totalRows.value).toBe(42);
 		});
 
-		test("Propagates page and sort into query parameters immediately", () => {
+		test("Builds page and descending sort request inputs", () => {
 			// Table controls used by this test.
 			const { page, parameters, sort } = create{{ NAME | pascal }}Table();
 
@@ -104,9 +104,30 @@ describe("{{ NAME | words }} table", () => {
 
 			expect(parameters.value).toEqual({
 				page: 2,
+				per_page: 10,
 				search: "",
-				sort: { column: "name", direction: "descending" },
+				sort_by: "name",
+				sort_order: "desc",
 			});
+		});
+
+		test("Sends ascending sort inputs only while a column is sorted", () => {
+			// Table sort and request inputs used by this test.
+			const { parameters, sort } = create{{ NAME | pascal }}Table();
+
+			sort.value = { column: "name", direction: "ascending" };
+
+			expect(parameters.value).toEqual({
+				page: 1,
+				per_page: 10,
+				search: "",
+				sort_by: "name",
+				sort_order: "asc",
+			});
+
+			sort.value = null;
+
+			expect(parameters.value).toEqual({ page: 1, per_page: 10, search: "" });
 		});
 
 		test("Debounces search before updating query parameters", async () => {

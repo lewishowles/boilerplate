@@ -48,11 +48,10 @@ describe("{{ NAME | words }} list", () => {
 	// Parameters passed to the list query.
 	const parameters = {
 		page: 2,
-		sort: {
-			column: "name",
-			direction: "descending",
-		},
+		per_page: 10,
 		search: "example",
+		sort_by: "name",
+		sort_order: "desc",
 	};
 
 	// Response returned by the list request.

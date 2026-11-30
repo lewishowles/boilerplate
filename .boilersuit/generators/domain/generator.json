@@ -41,12 +41,23 @@
 		{
 			"token": "ID_NAME",
 			"label": "ID parameter name",
-			"description": "The JavaScript variable name used for the item ID in details queries and routes.",
+			"description": "The record's ID field used for list-row links, and its JavaScript variable name in details queries and routes.",
 			"placeholder": "itemId",
 			"required": true,
 			"validation": {
 				"pattern": "^[a-z][a-zA-Z0-9]*$",
 				"message": "Use a camelCase JavaScript variable name."
+			}
+		},
+		{
+			"token": "LABEL_FIELD",
+			"label": "Row label field",
+			"description": "The record field that names each row's link on the list page for screen readers. Rows without a value use their ID.",
+			"default_value": "name",
+			"required": true,
+			"validation": {
+				"pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+				"message": "Use a field name with letters, numbers, or underscores that starts with a letter or underscore."
 			}
 		},
 		{

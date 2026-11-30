@@ -35,12 +35,12 @@
 						v-bind="{
 							to: {
 								name: '{{ NAME | kebab }}-edit',
-								params: { {{ ID_NAME }}: row.id },
+								params: { {{ ID_NAME }}: row['{{ ID_NAME }}'] },
 							},
 						}"
 					>
 						View
-						<span class="sr-only" v-text="row.name" />
+						<span class="sr-only" v-text="row['{{ LABEL_FIELD }}'] || row['{{ ID_NAME }}']" />
 					</router-link-tag>
 				</template>
 			</data-table>

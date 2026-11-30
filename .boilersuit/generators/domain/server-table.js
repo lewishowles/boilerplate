@@ -24,11 +24,23 @@ export function use{{ NAME | pascal }}Table() {
 	const debouncedSearch = refDebounced(search, searchDebounceDelay);
 
 	// Keep the table inputs together for query keys and refetches.
-	const parameters = computed(() => ({
-		page: page.value,
-		search: debouncedSearch.value,
-		sort: sort.value,
-	}));
+	const parameters = computed(() => {
+		// Only send sort inputs when the table has a sorted column.
+		const sortParameters = sort.value?.column
+			? {
+					sort_by: sort.value.column,
+					sort_order: sort.value.direction === "ascending" ? "asc" : "desc",
+				}
+			: {};
+
+		return {
+			page: page.value,
+			// Match itemsPerPage in the generated server list.
+			per_page: 10,
+			search: debouncedSearch.value,
+			...sortParameters,
+		};
+	});
 
 	// Query state and actions for the {{ NAME | words }} list.
 	const {
