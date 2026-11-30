@@ -12,7 +12,7 @@ import { useRecordQuery } from "@/queries/use-record-query/use-record-query";
  *     The query state, the {{ SINGULAR_NAME | words }} record, and whether one was found.
  */
 export function use{{ SINGULAR_NAME | pascal }}({{ ID_NAME }}) {
-	// The record query, which returns this domain's sample record in sample mode.
+	// Loads the record, or this domain's sample record in sample mode.
 	const currentRecord = useRecordQuery({
 		domain: {{ NAME | camel }}Domain,
 		id: {{ ID_NAME }},
