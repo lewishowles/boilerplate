@@ -207,6 +207,11 @@
 					"output_path": "pages/(app)/{{ NAME | kebab }}/[{{ ID_NAME }}].vue",
 					"template": "details-page.vue",
 					"required": true
+				},
+				{
+					"output_path": "pages/(app)/{{ NAME | kebab }}/[{{ ID_NAME }}].test.js",
+					"template": "details-page.test.js",
+					"required": true
 				}
 			]
 		},
@@ -303,6 +308,11 @@
 				{
 					"output_path": "pages/(app)/{{ NAME | kebab }}/[{{ ID_NAME }}].vue",
 					"template": "details-page.vue",
+					"required": true
+				},
+				{
+					"output_path": "pages/(app)/{{ NAME | kebab }}/[{{ ID_NAME }}].test.js",
+					"template": "details-page.test.js",
 					"required": true
 				}
 			]
