@@ -1,6 +1,6 @@
-import { useRecordMutation } from "@/queries/use-record-mutation/use-record-mutation";
 import { {{ NAME | camel }}Domain } from "./definition.js";
 import { mock{{ SINGULAR_NAME | pascal }} } from "./mock.js";
+import { useRecordMutation } from "@/queries/use-record-mutation/use-record-mutation";
 
 /**
  * Save {{ SINGULAR_NAME | words }} records through their routes.

@@ -1,6 +1,6 @@
-import { useRecordQuery } from "@/queries/use-record-query/use-record-query";
 import { {{ NAME | camel }}Domain } from "./definition.js";
 import { mock{{ SINGULAR_NAME | pascal }} } from "./mock.js";
+import { useRecordQuery } from "@/queries/use-record-query/use-record-query";
 
 /**
  * Load one {{ SINGULAR_NAME | words }} record through its read route.

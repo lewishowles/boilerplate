@@ -1,7 +1,7 @@
 import { {{ NAME | constant }}_KEYS, use{{ NAME | pascal }} } from ".";
 import { setupConsole } from "@lewishowles/testing/vitest";
 import { withAppContext } from "@lewishowles/testing/vue";
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { nextTick, ref } from "vue";
 
 import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
@@ -37,9 +37,14 @@ describe("{{ NAME | words }} list", () => {
 	setupConsole();
 
 	beforeEach(() => {
+		vi.stubEnv("VITE_MOCK_DATA", "false");
 		mockCurrentUser.haveUser = ref(true);
 		mockCurrentUser.scopeParameters = ref({ site_id: 12 });
 		{{ MOCK_API_NAME }}.get.mockClear();
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
 	});
 
 	// Response returned by the list request.
@@ -87,9 +92,9 @@ describe("{{ NAME | words }} list", () => {
 			mockCurrentUser.scopeParameters.value = { site_id: 12 };
 			mockCurrentUser.haveUser.value = true;
 
-			await vi.waitFor(() =>
-				expect({{ MOCK_API_NAME }}.get).toHaveBeenCalledWith("{{ ENDPOINT }}", { site_id: 12 }),
-			);
+			await vi.waitFor(() => {
+				expect({{ MOCK_API_NAME }}.get).toHaveBeenCalledWith("{{ ENDPOINT }}", { site_id: 12 });
+			});
 		});
 	});
 });
