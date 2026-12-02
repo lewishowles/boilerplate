@@ -10,8 +10,16 @@ import { fileURLToPath } from "node:url";
 
 // Directory containing this end-to-end test configuration.
 const configDir = dirname(fileURLToPath(import.meta.url));
+// Port for the dev server that the tests start. It stays off 5173, where
+// another project's dev server may already be running.
+const testServerPort = 5199;
 
 loadTestEnv(configDir);
+
+// The address of an app that is already running, such as a deployed copy, for
+// the tests to open instead of starting this project's dev server. It is read
+// after loadTestEnv so that a value set in the project .env file counts.
+const existingAppUrl = process.env.VITE_APP_URL;
 
 export default defineConfig({
 	testDir: "./e2e/journeys",
@@ -23,13 +31,18 @@ export default defineConfig({
 	workers: process.env.CI ? 2 : 1,
 	use: {
 		...sharedUse,
-		baseURL: process.env.VITE_APP_URL ?? "http://localhost:5173",
+		baseURL: existingAppUrl ?? `http://localhost:${testServerPort}`,
 		trace: process.env.CI ? "on-first-retry" : "off",
 	},
 	projects: [chromiumProject],
-	webServer: {
-		command: "bun run dev",
-		url: process.env.VITE_APP_URL ?? "http://localhost:5173",
-		reuseExistingServer: !process.env.CI,
-	},
+	// Start a new dev server for every run, unless VITE_APP_URL names an app
+	// that is already running. Stop with an "already used" error when the port
+	// is taken, so the tests never open a different app by mistake.
+	webServer: existingAppUrl
+		? undefined
+		: {
+				command: `bun run dev --port ${testServerPort} --strictPort`,
+				url: `http://localhost:${testServerPort}`,
+				reuseExistingServer: false,
+			},
 });

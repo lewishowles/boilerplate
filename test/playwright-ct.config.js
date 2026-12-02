@@ -10,8 +10,11 @@ import { fileURLToPath } from "node:url";
 
 // Directory containing this component-test configuration.
 const configDir = dirname(fileURLToPath(import.meta.url));
+// Port for the dev server that the tests start. It stays off 5173, where
+// another project's dev server may already be running.
+const testServerPort = 5199;
 // Gallery page served by the app's Vite development server.
-const galleryUrl = "http://localhost:5173/test/component/gallery/index.html";
+const galleryUrl = `http://localhost:${testServerPort}/test/component/gallery/index.html`;
 
 loadTestEnv(configDir);
 
@@ -31,9 +34,11 @@ export default defineConfig({
 		trace: process.env.CI ? "on-first-retry" : "off",
 	},
 	projects: [chromiumProject],
+	// Start a new dev server for every run and stop with an "already used"
+	// error when the port is taken, so the tests never open a different app.
 	webServer: {
-		command: "bun run dev",
-		reuseExistingServer: !process.env.CI,
+		command: `bun run dev --port ${testServerPort} --strictPort`,
+		reuseExistingServer: false,
 		url: galleryUrl,
 	},
 });
