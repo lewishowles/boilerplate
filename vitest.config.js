@@ -15,7 +15,7 @@ export default mergeConfig(
 			// undo anything they change on the page.
 			pool: "vmThreads",
 			root: fileURLToPath(new URL("./", import.meta.url)),
-			include: ["src/**/*.test.js"],
+			include: ["src/**/*.test.js", "env-settings.test.js"],
 		},
 	}),
 );
