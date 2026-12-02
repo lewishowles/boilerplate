@@ -38,6 +38,7 @@ export default defineConfig({
 	// error when the port is taken, so the tests never open a different app.
 	webServer: {
 		command: `bun run dev --port ${testServerPort} --strictPort`,
+		env: { SKIP_ENV_CHECK: "true" },
 		reuseExistingServer: false,
 		url: galleryUrl,
 	},

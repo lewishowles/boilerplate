@@ -3,9 +3,8 @@ import { defineConfig, mergeConfig } from "vite-plus";
 
 import viteConfig from "./vite.config.js";
 
-export default mergeConfig(
-	viteConfig,
-	defineConfig({
+export default defineConfig((configEnv) =>
+	mergeConfig(viteConfig(configEnv), {
 		test: {
 			setupFiles: "./test/unit/setup.js",
 			environment: "happy-dom",

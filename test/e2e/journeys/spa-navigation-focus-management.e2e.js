@@ -14,7 +14,12 @@ test.describe("SPA navigation focus", () => {
 		// The app shell landmark receives focus after the sidebar link changes.
 		const main = page.locator("#main");
 
-		await page.getByRole("link", { exact: true, name: "Sample pages" }).click();
+		// The breadcrumb also links to Sample pages, so use the sidebar link.
+		await page
+			.getByRole("navigation", { name: "Primary navigation" })
+			.getByRole("link", { exact: true, name: "Sample pages" })
+			.click();
+
 		await expect(page).toHaveURL(/\/sample-pages$/);
 		await expect(main).toBeFocused();
 		await page.goBack();
@@ -31,6 +36,8 @@ test.describe("SPA navigation focus", () => {
 		// The first tab stop is the skip link, which targets the main landmark.
 		const skipLink = page.getByRole("link", { name: "Skip to main content" });
 
+		// Wait for the app to render before pressing Tab.
+		await expect(page.locator("#main")).toBeVisible();
 		await page.keyboard.press("Tab");
 		await expect(skipLink).toBeFocused();
 		await page.keyboard.press("Enter");
