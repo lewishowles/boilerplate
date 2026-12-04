@@ -42,8 +42,8 @@ export default defineConfig({
 		? undefined
 		: {
 				command: `bun run dev --port ${testServerPort} --strictPort`,
-				// The journeys test page focus, not logging in, so the server skips
-				// the login check and the tests pass without a live API.
+				// The journeys test page focus, not logging in, so the server
+				// skips the login check and the tests pass without a live API.
 				env: { SKIP_ENV_CHECK: "true", VITE_MOCK_AUTH: "true" },
 				url: `http://localhost:${testServerPort}`,
 				reuseExistingServer: false,
