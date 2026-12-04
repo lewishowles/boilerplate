@@ -28,8 +28,17 @@ import { computed, toValue } from "vue";
 export function useListQuery({ domain, mockData, parameters, queryOptions }) {
 	// The shared API settings for this domain.
 	const { api, endpoint, format } = domain;
-	// Whether the current user has loaded, and the list filter for that user.
-	const { haveUser, scopeParameters } = useCurrentUser();
+
+	// Whether the current user has loaded, the list filter for that user,
+	// and the loading state, error and retry action of the user request.
+	const {
+		error: userError,
+		haveUser,
+		isInitialLoading: userIsInitialLoading,
+		refetch: refetchUser,
+		scopeParameters,
+	} = useCurrentUser();
+
 	// Whether the list shows fixture data and does not wait for a user.
 	const isMockData = import.meta.env.VITE_MOCK_DATA === "true";
 
@@ -106,11 +115,51 @@ export function useListQuery({ domain, mockData, parameters, queryOptions }) {
 	const totalRows = computed(() => getPropertyValue(currentList.data.value, "itemsTotal") ?? 0);
 	// Whether the current response contains any items.
 	const haveItems = computed(() => isNonEmptyArray(items.value));
+	// The list needs the signed-in user and it has not loaded yet.
+	const isWaitingForUser = computed(() => !isMockData && !haveUser.value);
+
+	// Show the list as loading while it waits for the signed-in user to load.
+	const isInitialLoading = computed(
+		() =>
+			currentList.isInitialLoading.value || (isWaitingForUser.value && userIsInitialLoading.value),
+	);
+
+	// Show the signed-in user's error when the list cannot load without that
+	// user.
+	const error = computed(() => {
+		if (isWaitingForUser.value) {
+			return userError.value ?? currentList.error.value;
+		}
+
+		return currentList.error.value;
+	});
+
+	/**
+	 * Reload the list. If the signed-in user has not loaded, retry the user
+	 * request instead, so Refresh can recover after that request fails. Lists
+	 * that use mock data always reload.
+	 *
+	 * @param  {boolean}  [throwOnError]
+	 *     Whether to reject when the request fails.
+	 *
+	 * @returns  {Promise<object>}
+	 *     The result of the list or user request.
+	 */
+	function refetch(throwOnError) {
+		if (isWaitingForUser.value) {
+			return refetchUser(throwOnError);
+		}
+
+		return currentList.refetch(throwOnError);
+	}
 
 	return {
 		...currentList,
+		error,
 		haveItems,
+		isInitialLoading,
 		items,
+		refetch,
 		totalRows,
 	};
 }

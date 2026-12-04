@@ -5,14 +5,21 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { nextTick, ref } from "vue";
 
 // Current-user state controlled separately for each list test.
-const mockCurrentUser = vi.hoisted(() => ({ haveUser: null, scopeParameters: null }));
+const mockCurrentUser = vi.hoisted(() => ({
+	error: null,
+	haveUser: null,
+	isInitialLoading: null,
+	refetch: null,
+	scopeParameters: null,
+}));
 
 vi.mock("@/queries/auth/current-user", () => ({
 	/**
 	 * Return the current-user state for the list under test.
 	 *
 	 * @returns  {object}
-	 *     The current user's readiness and list filter.
+	 *     The current user's loading state, error, retry action and list
+	 *     filter.
 	 */
 	useCurrentUser: () => mockCurrentUser,
 }));
@@ -58,7 +65,10 @@ function createList({ response, mockData, parameters, queryOptions } = {}) {
 describe("useListQuery", () => {
 	beforeEach(() => {
 		vi.stubEnv("VITE_MOCK_DATA", "false");
+		mockCurrentUser.error = ref(null);
 		mockCurrentUser.haveUser = ref(true);
+		mockCurrentUser.isInitialLoading = ref(false);
+		mockCurrentUser.refetch = vi.fn();
 		mockCurrentUser.scopeParameters = ref({});
 	});
 
@@ -182,18 +192,24 @@ describe("useListQuery", () => {
 
 	test("Returns fixture data in mock mode without sending a request", async () => {
 		vi.stubEnv("VITE_MOCK_DATA", "true");
+		mockCurrentUser.haveUser.value = false;
+		mockCurrentUser.error.value = new Error("The user request failed");
+		mockCurrentUser.isInitialLoading.value = true;
 
 		// The fixture response returned in mock mode.
 		const mockData = { items: [{ id: "fixture" }], itemsTotal: 3 };
 
 		// Query state and the API spy for the mock-mode list.
-		const { get, items, refetch, totalRows } = createList({
+		const { error, get, isInitialLoading, items, refetch, totalRows } = createList({
 			mockData,
 		});
 
 		await refetch(true);
 
 		expect(get).not.toHaveBeenCalled();
+		expect(mockCurrentUser.refetch).not.toHaveBeenCalled();
+		expect(error.value).toBeNull();
+		expect(isInitialLoading.value).toBe(false);
 		expect(items.value).toEqual([{ id: "fixture", derived: {} }]);
 		expect(totalRows.value).toBe(3);
 	});
@@ -245,6 +261,93 @@ describe("useListQuery", () => {
 		mockCurrentUser.haveUser.value = true;
 
 		await vi.waitFor(() => expect(get).toHaveBeenCalledWith("records", { site_id: 12 }));
+	});
+
+	test("Reports loading while the current user loads", () => {
+		mockCurrentUser.haveUser.value = false;
+		mockCurrentUser.isInitialLoading.value = true;
+
+		// The list state while the signed-in user is still loading.
+		const { get, isInitialLoading } = createList();
+
+		expect(isInitialLoading.value).toBe(true);
+		expect(get).not.toHaveBeenCalled();
+
+		mockCurrentUser.isInitialLoading.value = false;
+
+		expect(isInitialLoading.value).toBe(false);
+	});
+
+	test("Reports the current user error while the list waits for a user", () => {
+		mockCurrentUser.haveUser.value = false;
+
+		// The failed current-user request.
+		const userError = new Error("User request failed");
+
+		mockCurrentUser.error.value = userError;
+
+		// The list state after the signed-in user request fails.
+		const { error, get, isInitialLoading } = createList();
+
+		expect(error.value).toBe(userError);
+		expect(isInitialLoading.value).toBe(false);
+		expect(get).not.toHaveBeenCalled();
+	});
+
+	test("Retries the signed-in user when Refresh runs without a user", async () => {
+		mockCurrentUser.haveUser.value = false;
+
+		// The user retry result returned to the Refresh caller.
+		const userResult = { status: "success" };
+
+		mockCurrentUser.refetch.mockResolvedValue(userResult);
+
+		// The API spy and refetch action for this list.
+		const { get, refetch } = createList();
+
+		await expect(refetch(true)).resolves.toBe(userResult);
+
+		expect(mockCurrentUser.refetch).toHaveBeenCalledWith(true);
+		expect(get).not.toHaveBeenCalled();
+	});
+
+	test("Loads the list after Refresh recovers the signed-in user", async () => {
+		mockCurrentUser.haveUser.value = false;
+
+		// The failed user request before Refresh retries it.
+		const userError = new Error("User request failed");
+
+		mockCurrentUser.error.value = userError;
+		mockCurrentUser.refetch.mockImplementation(async () => {
+			mockCurrentUser.error.value = null;
+			mockCurrentUser.haveUser.value = true;
+		});
+
+		// The API spy, error and refetch action for this list.
+		const { error, get, refetch } = createList({ response: { items: [] } });
+
+		expect(error.value).toBe(userError);
+
+		await refetch(true);
+		await vi.waitFor(() => expect(get).toHaveBeenCalledWith("records", undefined));
+
+		expect(error.value).toBe(null);
+	});
+
+	test("Rejects with the signed-in user error when its retry fails", async () => {
+		mockCurrentUser.haveUser.value = false;
+
+		// The current-user error returned to the Refresh caller.
+		const userError = new Error("User request failed");
+
+		mockCurrentUser.refetch.mockRejectedValue(userError);
+
+		// The API spy and refetch action for this list.
+		const { get, refetch } = createList();
+
+		await expect(refetch(true)).rejects.toBe(userError);
+
+		expect(get).not.toHaveBeenCalled();
 	});
 
 	test.each(["false", "TRUE", "1", ""])(
