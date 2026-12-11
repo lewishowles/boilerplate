@@ -39,7 +39,7 @@ describe("{{ SINGULAR_NAME | kebab }}-form", () => {
 			},
 		});
 
-		expect(wrapper.getComponent({ name: "FormWrapper" }).props("status")).toEqual(status);
+		expect(wrapper.getComponent({ name: "FormWrapper" }).vm.$attrs.status).toEqual(status);
 	});
 
 	test("Asks for a name before submitting", async () => {

@@ -10,7 +10,8 @@ import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
 import DetailsPage from "./[{{ ID_NAME }}].vue";
 import {{ SINGULAR_NAME | pascal }}Form from "@/components/{{ NAME | kebab }}/{{ SINGULAR_NAME | kebab }}-form/{{ SINGULAR_NAME | kebab }}-form.vue";
 
-// Supplies the record ID the page loads and saves, and an empty route trail for the breadcrumbs.
+// Supplies the record ID the page loads and saves.
+// Leaves the route trail empty for the breadcrumbs.
 const mockRoute = vi.hoisted(() => ({ matched: [], params: { {{ ID_NAME }}: "item-123" } }));
 
 vi.mock("vue-router", async (importOriginal) => ({
@@ -18,7 +19,8 @@ vi.mock("vue-router", async (importOriginal) => ({
 	useRoute: () => mockRoute,
 }));
 
-// Keep the record query and update action real while replacing their API client.
+// Keeps the record query and update action real.
+// Replaces only the API client they call.
 vi.mock("{{ API_IMPORT }}", async () => (await import("@lewishowles/testing/vue")).mockApiModule);
 
 // Mount the page with its form so its submit event reaches the save handler.
