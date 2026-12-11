@@ -61,6 +61,32 @@
 			}
 		},
 		{
+			"token": "ACCEPTS_SEARCH",
+			"label": "Does the list endpoint accept search?",
+			"description": "Controls whether the server table shows search and sends it to the list endpoint.",
+			"type": "select",
+			"default_value": "yes",
+			"options": [
+				{
+					"label": "Yes",
+					"value": "yes",
+					"tokens": {
+						"SEARCH_ENABLED": "true",
+						"SEARCH_DISABLED": "false"
+					}
+				},
+				{
+					"label": "No",
+					"value": "no",
+					"tokens": {
+						"SEARCH_ENABLED": "false",
+						"SEARCH_DISABLED": "true"
+					}
+				}
+			],
+			"required": true
+		},
+		{
 			"token": "API_TYPE",
 			"label": "API type",
 			"description": "Chooses which starter API helper and query generator imports to use.",

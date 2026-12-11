@@ -23,12 +23,13 @@
 		<content-card-section>
 			<data-table
 				v-model:state="tableState"
-				mode="server"
+{{#if SEARCH_DISABLED}}				:enable-search="false"
+{{/if}}				mode="server"
 				name="{{ NAME | kebab }}"
 				v-bind="{ columns, data: {{ NAME | camel }}, error, loading: isRefreshing, totalRows }"
 			>
-				<template #search-label>Search {{ NAME | words }}</template>
-				<template #no-data-message>No {{ NAME | words }} to display</template>
+{{#if SEARCH_ENABLED}}				<template #search-label>Search {{ NAME | words }}</template>
+{{/if}}				<template #no-data-message>No {{ NAME | words }} to display</template>
 
 				<template #actions="{ row }">
 					<router-link-tag
@@ -83,8 +84,8 @@ const {
 	lastFetched,
 	page,
 	refetch,
-	search,
-	sort,
+{{#if SEARCH_ENABLED}}	search,
+{{/if}}	sort,
 	totalRows,
 } = use{{ NAME | pascal }}Table();
 
@@ -97,10 +98,10 @@ const tableState = computed({
 	 *     The data-table state.
 	 */
 	get: () => ({
-		filters: {
+{{#if SEARCH_ENABLED}}		filters: {
 			search: search.value,
 		},
-		// The page size is fixed at 10 and must match the API's page size.
+{{/if}}		// The page size is fixed at 10 and must match the API's page size.
 		itemsPerPage: 10,
 		page: page.value,
 		sort: sort.value,
@@ -113,8 +114,8 @@ const tableState = computed({
 	 */
 	set: (nextState) => {
 		page.value = nextState.page;
-		search.value = nextState.filters?.search ?? "";
-		sort.value = nextState.sort ?? null;
+{{#if SEARCH_ENABLED}}		search.value = nextState.filters?.search ?? "";
+{{/if}}		sort.value = nextState.sort ?? null;
 	},
 });
 

@@ -87,12 +87,13 @@ The router's auth guard (`src/router/middleware/auth.js`) only checks for a trut
 - `ENDPOINT`: API endpoint without a leading slash, such as `users` or `account/profile`.
 - `ID_NAME`: item ID parameter name, camelCase. Used by detail queries, generated routes, and the update action.
 - `LABEL_FIELD`: row label field, default `name`. It names each row's View link for screen readers, falling back to the record ID when the field is empty.
+- `ACCEPTS_SEARCH`: whether the server list endpoint accepts search. The default is `yes`; use `--field ACCEPTS_SEARCH=no` to hide the search box and leave search out of list requests.
 - `API_TYPE`: API helper and import mapping. The default is `fetch`; choose `xano` or `xano-grouped` when the project uses one of those API clients.
 
 ### Variants
 
 - `--variant client`: loads the collection at once for front-end search, sort, and pagination.
-- `--variant server`: adds server-side search, sort, pagination, and table state. This is the default when `--variant` is omitted.
+- `--variant server`: adds server-side sort, pagination, and table state, with search when the list endpoint accepts it. This is the default when `--variant` is omitted.
 
 Choose a variant for each generation. Only the selected variant's files are generated.
 

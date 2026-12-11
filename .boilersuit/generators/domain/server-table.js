@@ -1,10 +1,10 @@
 import { use{{ NAME | pascal }} } from "@/queries/{{ NAME | kebab }}";
-import { refDebounced } from "@vueuse/core";
-import { computed, ref } from "vue";
-
+{{#if SEARCH_ENABLED}}import { refDebounced } from "@vueuse/core";
+{{/if}}import { computed, ref } from "vue";
+{{#if SEARCH_ENABLED}}
 // Delay search requests until typing pauses.
 const searchDebounceDelay = 300;
-
+{{/if}}
 /**
  * Provide independent state for the {{ NAME | words }} server table.
  *
@@ -16,13 +16,13 @@ export function use{{ NAME | pascal }}Table() {
 	// state.
 	// The current page number for the table.
 	const page = ref(1);
-	// The search text entered into the table.
+{{#if SEARCH_ENABLED}}	// The search text entered into the table.
 	const search = ref("");
-	// The selected table sort.
+{{/if}}	// The selected table sort.
 	const sort = ref(null);
-	// The search text after the debounce delay.
+{{#if SEARCH_ENABLED}}	// The search text after the debounce delay.
 	const debouncedSearch = refDebounced(search, searchDebounceDelay);
-
+{{/if}}
 	// Keep the table inputs together for query keys and refetches.
 	const parameters = computed(() => {
 		// Only send sort inputs when the table has a sorted column.
@@ -37,8 +37,8 @@ export function use{{ NAME | pascal }}Table() {
 			page: page.value,
 			// Match itemsPerPage in the generated server list.
 			per_page: 10,
-			search: debouncedSearch.value,
-			...sortParameters,
+{{#if SEARCH_ENABLED}}			search: debouncedSearch.value,
+{{/if}}			...sortParameters,
 		};
 	});
 
@@ -68,8 +68,8 @@ export function use{{ NAME | pascal }}Table() {
 		page,
 		parameters,
 		refetch,
-		search,
-		sort,
+{{#if SEARCH_ENABLED}}		search,
+{{/if}}		sort,
 		totalRows,
 	};
 }

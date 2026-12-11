@@ -54,8 +54,8 @@ describe("{{ NAME | words }} list", () => {
 	const parameters = {
 		page: 2,
 		per_page: 10,
-		search: "example",
-		sort_by: "name",
+{{#if SEARCH_ENABLED}}		search: "example",
+{{/if}}		sort_by: "name",
 		sort_order: "desc",
 	};
 
