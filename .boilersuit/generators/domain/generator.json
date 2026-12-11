@@ -85,46 +85,6 @@
 				}
 			],
 			"required": true
-		},
-		{
-			"token": "API_TYPE",
-			"label": "API type",
-			"description": "Chooses which starter API helper and query generator imports to use.",
-			"type": "select",
-			"default_value": "fetch",
-			"options": [
-				{
-					"label": "Fetch",
-					"value": "fetch",
-					"tokens": {
-						"API_COMPOSABLE": "useApi",
-						"API_IMPORT": "@/composables/api",
-						"MOCK_API_IMPORT": "@test/unit/support/mock-api",
-						"MOCK_API_NAME": "mockApi"
-					}
-				},
-				{
-					"label": "Xano",
-					"value": "xano",
-					"tokens": {
-						"API_COMPOSABLE": "useApi",
-						"API_IMPORT": "@/composables/api",
-						"MOCK_API_IMPORT": "@test/unit/support/mock-api",
-						"MOCK_API_NAME": "mockApi"
-					}
-				},
-				{
-					"label": "Xano (with grouped APIs)",
-					"value": "xano-grouped",
-					"tokens": {
-						"API_COMPOSABLE": "useApi",
-						"API_IMPORT": "@/composables/api",
-						"MOCK_API_IMPORT": "@test/unit/support/mock-api",
-						"MOCK_API_NAME": "mockApi"
-					}
-				}
-			],
-			"required": true
 		}
 	],
 	"files": [],

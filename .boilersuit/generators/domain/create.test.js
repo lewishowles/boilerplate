@@ -5,7 +5,7 @@ import { flushPromises } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
+import mockApi from "@test/unit/support/mock-api";
 
 import CreatePage from "./create.vue";
 import {{ SINGULAR_NAME | pascal }}Form from "@/components/{{ NAME | kebab }}/{{ SINGULAR_NAME | kebab }}-form/{{ SINGULAR_NAME | kebab }}-form.vue";
@@ -29,7 +29,7 @@ vi.mock("@lewishowles/components/composables", async (importOriginal) => ({
 }));
 
 // Keep the create action real while replacing its API client.
-vi.mock("{{ API_IMPORT }}", async () => (await import("@lewishowles/testing/vue")).mockApiModule);
+vi.mock("@/composables/api", async () => (await import("@lewishowles/testing/vue")).mockApiModule);
 
 // Mount the page with its form so its submit event reaches the save handler.
 const mount = createDeepMount(CreatePage);
@@ -59,7 +59,7 @@ describe("{{ NAME | kebab }} create page", () => {
 	});
 
 	test("Shows success and opens the created record", async () => {
-		{{ MOCK_API_NAME }}.post.mockResolvedValue({ {{ ID_NAME }}: "item-123" });
+		mockApi.post.mockResolvedValue({ {{ ID_NAME }}: "item-123" });
 
 		const wrapper = mountPage();
 
@@ -84,7 +84,7 @@ describe("{{ NAME | kebab }} create page", () => {
 	});
 
 	test("Shows an error without opening a record when creation fails", async () => {
-		{{ MOCK_API_NAME }}.post.mockRejectedValue(new Error("Create failed"));
+		mockApi.post.mockRejectedValue(new Error("Create failed"));
 
 		const wrapper = mountPage();
 
@@ -110,7 +110,7 @@ describe("{{ NAME | kebab }} create page", () => {
 		await wrapper.get("form").trigger("submit");
 		await flushPromises();
 
-		expect({{ MOCK_API_NAME }}.post).not.toHaveBeenCalled();
+		expect(mockApi.post).not.toHaveBeenCalled();
 
 		expect(mockSendMessage).toHaveBeenCalledWith({
 			message: "{{ SINGULAR_NAME | sentence }} added successfully",

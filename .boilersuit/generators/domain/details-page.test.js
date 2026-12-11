@@ -5,7 +5,7 @@ import { flushPromises } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
+import mockApi from "@test/unit/support/mock-api";
 
 import DetailsPage from "./[{{ ID_NAME }}].vue";
 import {{ SINGULAR_NAME | pascal }}Form from "@/components/{{ NAME | kebab }}/{{ SINGULAR_NAME | kebab }}-form/{{ SINGULAR_NAME | kebab }}-form.vue";
@@ -21,7 +21,7 @@ vi.mock("vue-router", async (importOriginal) => ({
 
 // Keeps the record query and update action real.
 // Replaces only the API client they call.
-vi.mock("{{ API_IMPORT }}", async () => (await import("@lewishowles/testing/vue")).mockApiModule);
+vi.mock("@/composables/api", async () => (await import("@lewishowles/testing/vue")).mockApiModule);
 
 // Mount the page with its form so its submit event reaches the save handler.
 const mount = createDeepMount(DetailsPage);
@@ -51,24 +51,24 @@ describe("{{ NAME | kebab }} edit page", () => {
 	});
 
 	test("Loads the record named by the route ID", async () => {
-		{{ MOCK_API_NAME }}.get.mockResolvedValue({ {{ ID_NAME }}: "item-123", name: "Loaded example" });
+		mockApi.get.mockResolvedValue({ {{ ID_NAME }}: "item-123", name: "Loaded example" });
 
 		const wrapper = mountPage();
 
 		await flushPromises();
 
-		expect({{ MOCK_API_NAME }}.get).toHaveBeenCalledWith("{{ ENDPOINT }}/item-123");
+		expect(mockApi.get).toHaveBeenCalledWith("{{ ENDPOINT }}/item-123");
 		expect(wrapper.get('[data-test="form-input"] input').element.value).toBe("Loaded example");
 	});
 
 	test("Saves the route ID and name without other loaded values", async () => {
-		{{ MOCK_API_NAME }}.get.mockResolvedValue({
+		mockApi.get.mockResolvedValue({
 			{{ ID_NAME }}: "item-123",
 			name: "Loaded example",
 			category: "Loaded only",
 		});
 
-		{{ MOCK_API_NAME }}.patch.mockResolvedValue({ {{ ID_NAME }}: "item-123" });
+		mockApi.patch.mockResolvedValue({ {{ ID_NAME }}: "item-123" });
 
 		const wrapper = mountPage();
 
@@ -77,7 +77,7 @@ describe("{{ NAME | kebab }} edit page", () => {
 		await wrapper.get("form").trigger("submit");
 		await flushPromises();
 
-		expect({{ MOCK_API_NAME }}.patch).toHaveBeenCalledWith("{{ ENDPOINT }}/item-123", {
+		expect(mockApi.patch).toHaveBeenCalledWith("{{ ENDPOINT }}/item-123", {
 			name: "Updated example",
 		});
 
@@ -88,8 +88,8 @@ describe("{{ NAME | kebab }} edit page", () => {
 	});
 
 	test("Shows an error when saving fails", async () => {
-		{{ MOCK_API_NAME }}.get.mockResolvedValue({ {{ ID_NAME }}: "item-123", name: "Loaded example" });
-		{{ MOCK_API_NAME }}.patch.mockRejectedValue(new Error("Update failed"));
+		mockApi.get.mockResolvedValue({ {{ ID_NAME }}: "item-123", name: "Loaded example" });
+		mockApi.patch.mockRejectedValue(new Error("Update failed"));
 
 		const wrapper = mountPage();
 

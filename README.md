@@ -80,6 +80,8 @@ The router's auth guard (`src/router/middleware/auth.js`) only checks for a trut
 
 `boilersuit generate domain` creates a complete resource domain for one collection: Pinia Colada queries and tests, mock data, list/create/details pages, a starter form, and a focused form test. The server variant also includes a server-table composable and test.
 
+The generated code calls the project's fetch API helper. To build pages for a Xano API, use the separate `domain-mapper` tool instead.
+
 ### Fields
 
 - `NAME`: collection name, plural lowercase kebab-case. Drives the query, component, composable, and page folders.
@@ -88,7 +90,6 @@ The router's auth guard (`src/router/middleware/auth.js`) only checks for a trut
 - `ID_NAME`: item ID parameter name, camelCase. Used by detail queries, generated routes, and the update action.
 - `LABEL_FIELD`: row label field, default `name`. It names each row's View link for screen readers, falling back to the record ID when the field is empty.
 - `ACCEPTS_SEARCH`: whether the server list endpoint accepts search. The default is `yes`; use `--field ACCEPTS_SEARCH=no` to hide the search box and leave search out of list requests.
-- `API_TYPE`: API helper and import mapping. The default is `fetch`; choose `xano` or `xano-grouped` when the project uses one of those API clients.
 
 ### Variants
 
@@ -116,8 +117,7 @@ boilersuit generate domain --variant server \
 	--field SINGULAR_NAME=user \
 	--field ENDPOINT=users \
 	--field ID_NAME=userId \
-	--field LABEL_FIELD=name \
-	--field API_TYPE=xano-grouped
+	--field LABEL_FIELD=name
 ```
 
 Rerun generation with `--skip-existing` to protect files you have already edited. Without it, generation overwrites the destination.

@@ -3,11 +3,11 @@ import { setupConsole } from "@lewishowles/testing/vitest";
 import { withAppContext } from "@lewishowles/testing/vue";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
+import mockApi from "@test/unit/support/mock-api";
 
 // Declare the API mock in this file, where Vitest runs it before the imports,
 // so it applies whatever order the imports are in.
-vi.mock("{{ API_IMPORT }}", async () => (await import("@lewishowles/testing/vue")).mockApiModule);
+vi.mock("@/composables/api", async () => (await import("@lewishowles/testing/vue")).mockApiModule);
 
 /**
  * Create the {{ SINGULAR_NAME | words }} query wrapper in a Vue app context.
@@ -47,7 +47,7 @@ describe("{{ SINGULAR_NAME | words }} details", () => {
 
 	describe("use{{ SINGULAR_NAME | pascal }}", () => {
 		test("Loads and stores {{ SINGULAR_NAME | words }} details", async () => {
-			{{ MOCK_API_NAME }}.get.mockResolvedValue(sampleResponse);
+			mockApi.get.mockResolvedValue(sampleResponse);
 
 			// The record's details query, which has not fetched anything yet.
 			const query = create{{ SINGULAR_NAME | pascal }}();
@@ -56,7 +56,7 @@ describe("{{ SINGULAR_NAME | words }} details", () => {
 
 			await query.refetch(true);
 
-			expect({{ MOCK_API_NAME }}.get).toHaveBeenCalledWith("{{ ENDPOINT }}/item-123");
+			expect(mockApi.get).toHaveBeenCalledWith("{{ ENDPOINT }}/item-123");
 			expect(query.{{ SINGULAR_NAME | camel }}.value).toEqual({ ...sampleResponse, derived: {} });
 			expect(query.have{{ SINGULAR_NAME | pascal }}.value).toBe(true);
 			expect(query.lastFetched.value).toBeInstanceOf(Date);
@@ -74,7 +74,7 @@ describe("{{ SINGULAR_NAME | words }} details", () => {
 
 			expect(query.{{ SINGULAR_NAME | camel }}.value).toEqual({ {{ ID_NAME }}: 5, name: "Sample name 5", derived: {} });
 			expect(query.have{{ SINGULAR_NAME | pascal }}.value).toBe(true);
-			expect({{ MOCK_API_NAME }}.get).not.toHaveBeenCalled();
+			expect(mockApi.get).not.toHaveBeenCalled();
 		});
 
 		test("Leaves an unknown sample row as not found", async () => {
@@ -86,7 +86,7 @@ describe("{{ SINGULAR_NAME | words }} details", () => {
 
 			expect(query.{{ SINGULAR_NAME | camel }}.value).toBeNull();
 			expect(query.have{{ SINGULAR_NAME | pascal }}.value).toBe(false);
-			expect({{ MOCK_API_NAME }}.get).not.toHaveBeenCalled();
+			expect(mockApi.get).not.toHaveBeenCalled();
 		});
 	});
 });

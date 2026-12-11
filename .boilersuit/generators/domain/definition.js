@@ -1,12 +1,12 @@
 import { format{{ SINGULAR_NAME | pascal }}, format{{ SINGULAR_NAME | pascal }}ForApi } from "./helpers.js";
 import { {{ NAME | constant }}_KEYS } from "./keys.js";
 
-import {{ API_COMPOSABLE }} from "{{ API_IMPORT }}";
+import useApi from "@/composables/api";
 
 // Shared API settings for {{ NAME | words }} queries and actions.
 export const {{ NAME | camel }}Domain = {
 	// The API client for {{ NAME | words }} requests.
-	api: {{ API_COMPOSABLE }}(),
+	api: useApi(),
 	// The path that standard {{ NAME | words }} requests start from.
 	endpoint: "{{ ENDPOINT }}",
 	// The field that holds a {{ SINGULAR_NAME | words }} record's ID.

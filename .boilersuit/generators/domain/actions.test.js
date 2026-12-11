@@ -4,11 +4,11 @@ import { setupConsole } from "@lewishowles/testing/vitest";
 import { withAppContext } from "@lewishowles/testing/vue";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import {{ MOCK_API_NAME }} from "{{ MOCK_API_IMPORT }}";
+import mockApi from "@test/unit/support/mock-api";
 
 // Declare the API mock in this file, where Vitest runs it before the imports,
 // so it applies whatever order the imports are in.
-vi.mock("{{ API_IMPORT }}", async () => (await import("@lewishowles/testing/vue")).mockApiModule);
+vi.mock("@/composables/api", async () => (await import("@lewishowles/testing/vue")).mockApiModule);
 
 /**
  * Create {{ SINGULAR_NAME | words }} actions in a Vue app context.
@@ -39,7 +39,7 @@ describe("{{ SINGULAR_NAME | words }} actions", () => {
 		// Response returned by the create request.
 		const response = { id: "item-123" };
 
-		{{ MOCK_API_NAME }}.post.mockResolvedValue(response);
+		mockApi.post.mockResolvedValue(response);
 
 		vi.spyOn({{ NAME | camel }}Domain, "prepare").mockReturnValue({
 			name: "Prepared example",
@@ -50,7 +50,7 @@ describe("{{ SINGULAR_NAME | words }} actions", () => {
 
 		await expect(create{{ SINGULAR_NAME | pascal }}(parameters)).resolves.toEqual(response);
 
-		expect({{ MOCK_API_NAME }}.post).toHaveBeenCalledWith("{{ ENDPOINT }}", {
+		expect(mockApi.post).toHaveBeenCalledWith("{{ ENDPOINT }}", {
 			name: "Prepared example",
 		});
 	});
@@ -61,14 +61,14 @@ describe("{{ SINGULAR_NAME | words }} actions", () => {
 		// Response returned by the update request.
 		const response = { id: "item-123" };
 
-		{{ MOCK_API_NAME }}.patch.mockResolvedValue(response);
+		mockApi.patch.mockResolvedValue(response);
 
 		// Update action returned by the composable.
 		const { update{{ SINGULAR_NAME | pascal }} } = create{{ SINGULAR_NAME | pascal }}Actions();
 
 		await expect(update{{ SINGULAR_NAME | pascal }}(parameters)).resolves.toEqual(response);
 
-		expect({{ MOCK_API_NAME }}.patch).toHaveBeenCalledWith("{{ ENDPOINT }}/item-123", {
+		expect(mockApi.patch).toHaveBeenCalledWith("{{ ENDPOINT }}/item-123", {
 			name: "Updated example",
 		});
 	});
@@ -83,6 +83,6 @@ describe("{{ SINGULAR_NAME | words }} actions", () => {
 			name: "Sample name 1",
 		});
 
-		expect({{ MOCK_API_NAME }}.post).not.toHaveBeenCalled();
+		expect(mockApi.post).not.toHaveBeenCalled();
 	});
 });
