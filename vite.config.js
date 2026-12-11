@@ -57,6 +57,24 @@ export default defineConfig(({ command, isPreview, mode }) => {
 		resolve: {
 			alias,
 		},
+		optimizeDeps: {
+			// The files Vite reads when the server starts to find the packages
+			// to bundle: both HTML pages and every source file. Vite's own scan
+			// only follows import lines from the HTML pages and misses some
+			// packages, which it then finds on the first page load, reloading
+			// the page and breaking the first component test of a fresh run.
+			// Test files stay out because their packages only run in Node. The
+			// Xano folder stays out because its package is only installed in
+			// projects that choose Xano, and one missing package stops the
+			// whole scan.
+			entries: [
+				"index.html",
+				"test/component/gallery/index.html",
+				"src/**/*.{js,vue}",
+				"!src/**/*.{pw,test}.js",
+				"!src/composables/api/xano/**",
+			],
+		},
 		build: {
 			outDir: "build",
 		},
