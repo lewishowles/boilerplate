@@ -72,11 +72,9 @@ describe("{{ NAME | words }} table", () => {
 				isReady,
 				isRefreshing,
 				lastFetched,
-				page,
 				parameters,
 				refetch,
-{{#if SEARCH_ENABLED}}				search,
-{{/if}}				sort,
+				tableState,
 				totalRows,
 				{{ NAME | camel }},
 			} = create{{ NAME | pascal }}Table();
@@ -88,69 +86,83 @@ describe("{{ NAME | words }} table", () => {
 			expect(isReady.value).toBe(true);
 			expect(isRefreshing.value).toBe(false);
 			expect(lastFetched.value).toEqual(new Date("2026-01-01T00:00:00.000Z"));
-			expect(page.value).toBe(1);
-{{#if SEARCH_ENABLED}}			expect(parameters.value).toEqual({ page: 1, per_page: 10, search: "" });
-{{/if}}{{#if SEARCH_DISABLED}}			expect(parameters.value).toEqual({ page: 1, per_page: 10 });
-{{/if}}			expect(refetch).toBeTypeOf("function");
-{{#if SEARCH_ENABLED}}			expect(search.value).toBe("");
-{{/if}}			expect(sort.value).toBe(null);
+			expect(tableState.value).toEqual({
+				filters: { search: "" },
+				itemsPerPage: 10,
+				page: 1,
+				sort: null,
+			});
+			expect(parameters.value).toEqual({ page: 1, per_page: 10 });
+			expect(refetch).toBeTypeOf("function");
 			expect(totalRows.value).toBe(42);
 		});
 
-		test("Builds page and descending sort request inputs", () => {
+		test("Returns to page 1 when the page size changes", () => {
 			// Table controls used by this test.
-			const { page, parameters, sort } = create{{ NAME | pascal }}Table();
+			const { parameters, tableState } = create{{ NAME | pascal }}Table();
 
-			page.value = 2;
-			sort.value = { column: "name", direction: "descending" };
+			tableState.value.page = 2;
 
 			expect(parameters.value).toEqual({
 				page: 2,
 				per_page: 10,
-{{#if SEARCH_ENABLED}}				search: "",
-{{/if}}				sort_by: "name",
-				sort_order: "desc",
+			});
+
+			tableState.value.itemsPerPage = 25;
+
+			expect(parameters.value).toEqual({
+				page: 1,
+				per_page: 25,
 			});
 		});
 
-		test("Sends ascending sort inputs only while a column is sorted", () => {
+		test("Sends sort inputs only while a column is sorted", () => {
 			// Table sort and request inputs used by this test.
-			const { parameters, sort } = create{{ NAME | pascal }}Table();
+			const { parameters, tableState } = create{{ NAME | pascal }}Table();
 
-			sort.value = { column: "name", direction: "ascending" };
+			tableState.value.page = 3;
+			tableState.value.sort = { column: "name", direction: "ascending" };
 
 			expect(parameters.value).toEqual({
 				page: 1,
 				per_page: 10,
-{{#if SEARCH_ENABLED}}				search: "",
-{{/if}}				sort_by: "name",
+				sort_by: "name",
 				sort_order: "asc",
 			});
 
-			sort.value = null;
+			tableState.value.sort = { column: "name", direction: "descending" };
 
-{{#if SEARCH_ENABLED}}			expect(parameters.value).toEqual({ page: 1, per_page: 10, search: "" });
-{{/if}}{{#if SEARCH_DISABLED}}			expect(parameters.value).toEqual({ page: 1, per_page: 10 });
-{{/if}}		});
+			expect(parameters.value.sort_order).toBe("desc");
+
+			tableState.value.sort = null;
+
+			expect(parameters.value).toEqual({ page: 1, per_page: 10 });
+		});
 {{#if SEARCH_ENABLED}}
-		test("Debounces search before updating query parameters", async () => {
+		test("Waits for search, resets the page, and omits cleared search", async () => {
 			vi.useFakeTimers();
 
 			try {
 				// Search control and query parameters used by this test.
-				const { parameters, search } = create{{ NAME | pascal }}Table();
+				const { parameters, tableState } = create{{ NAME | pascal }}Table();
 
-				search.value = "example";
+				tableState.value.page = 3;
+				tableState.value.filters.search = "example";
 
 				await nextTick();
 
-				expect(parameters.value.search).toBe("");
+				expect(parameters.value).toEqual({ page: 3, per_page: 10 });
 
 				vi.advanceTimersByTime(300);
 
 				await nextTick();
 
-				expect(parameters.value.search).toBe("example");
+				expect(parameters.value).toEqual({ page: 1, per_page: 10, search: "example" });
+
+				tableState.value.page = 3;
+				tableState.value.filters.search = "";
+
+				expect(parameters.value).toEqual({ page: 1, per_page: 10 });
 			} finally {
 				vi.useRealTimers();
 			}
@@ -162,14 +174,14 @@ describe("{{ NAME | words }} table", () => {
 			// Second table instance used by this test.
 			const secondTable = create{{ NAME | pascal }}Table();
 
-			firstTable.page.value = 2;
-			firstTable.sort.value = { column: "name", direction: "descending" };
-{{#if SEARCH_ENABLED}}			firstTable.search.value = "example";
+			firstTable.tableState.value.page = 2;
+			firstTable.tableState.value.sort = { column: "name", direction: "descending" };
+{{#if SEARCH_ENABLED}}			firstTable.tableState.value.filters.search = "example";
 {{/if}}
-			expect(secondTable.page.value).toBe(1);
-			expect(secondTable.sort.value).toBe(null);
-{{#if SEARCH_ENABLED}}			expect(secondTable.search.value).toBe("");
-{{/if}}			expect(queryParameters).toHaveLength(2);
+			expect(secondTable.tableState.value.page).toBe(1);
+			expect(secondTable.tableState.value.sort).toBe(null);
+			expect(secondTable.tableState.value.filters.search).toBe("");
+			expect(queryParameters).toHaveLength(2);
 		});
 	});
 });

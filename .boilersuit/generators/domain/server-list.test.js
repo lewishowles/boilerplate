@@ -94,6 +94,21 @@ describe("{{ NAME | words }} list", () => {
 			expect(have{{ NAME | pascal }}.value).toBe(true);
 		});
 
+		test("Requests a different page size without search or sort", async () => {
+			mockApi.get.mockResolvedValue(validResponse);
+
+			// Inputs from a table with no active search or sorted column.
+			const tableParameters = { page: 1, per_page: 25 };
+			const { refetch } = create{{ NAME | pascal }}(tableParameters);
+
+			await refetch(true);
+
+			expect(mockApi.get).toHaveBeenCalledWith("{{ ENDPOINT }}", {
+				site_id: 12,
+				...tableParameters,
+			});
+		});
+
 		test("Waits for a user before requesting {{ NAME | words }}", async () => {
 			mockCurrentUser.haveUser.value = false;
 			mockCurrentUser.scopeParameters.value = {};

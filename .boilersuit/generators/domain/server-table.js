@@ -1,44 +1,39 @@
+import { useServerDataTable } from "@/composables/data/use-server-data-table";
 import { use{{ NAME | pascal }} } from "@/queries/{{ NAME | kebab }}";
-{{#if SEARCH_ENABLED}}import { refDebounced } from "@vueuse/core";
-{{/if}}import { computed, ref } from "vue";
-{{#if SEARCH_ENABLED}}
-// Delay search requests until typing pauses.
-const searchDebounceDelay = 300;
-{{/if}}
+import { computed } from "vue";
+
 /**
- * Provide independent state for the {{ NAME | words }} server table.
+ * Provide independent state and query actions for the {{ NAME | words }} server table.
  *
  * @returns  {object}
  *     The table state and {{ NAME | words }} query actions.
  */
 export function use{{ NAME | pascal }}Table() {
-	// Create controls inside the composable so table instances do not share
-	// state.
-	// The current page number for the table.
-	const page = ref(1);
-{{#if SEARCH_ENABLED}}	// The search text entered into the table.
-	const search = ref("");
-{{/if}}	// The selected table sort.
-	const sort = ref(null);
-{{#if SEARCH_ENABLED}}	// The search text after the debounce delay.
-	const debouncedSearch = refDebounced(search, searchDebounceDelay);
-{{/if}}
-	// Keep the table inputs together for query keys and refetches.
+	// The table's page, page size, search and sort, and the request inputs
+	// built from them. Search text reaches the request once typing pauses.
+	const { queryParameters, state: tableState } = useServerDataTable();
+
+	// The request in the fetch API's names.
 	const parameters = computed(() => {
+		// The helper's request inputs for the current table state.
+		const { page, perPage, search, sort } = queryParameters.value;
+
+		// Only send search text once the table has some.
+		const searchParameters = search ? { search } : {};
+
 		// Only send sort inputs when the table has a sorted column.
-		const sortParameters = sort.value?.column
+		const sortParameters = sort
 			? {
-					sort_by: sort.value.column,
-					sort_order: sort.value.direction === "ascending" ? "asc" : "desc",
+					sort_by: sort.field,
+					sort_order: sort.direction === "ascending" ? "asc" : "desc",
 				}
 			: {};
 
 		return {
-			page: page.value,
-			// Match itemsPerPage in the generated server list.
-			per_page: 10,
-{{#if SEARCH_ENABLED}}			search: debouncedSearch.value,
-{{/if}}			...sortParameters,
+			page,
+			per_page: perPage,
+			...searchParameters,
+			...sortParameters,
 		};
 	});
 
@@ -65,11 +60,9 @@ export function use{{ NAME | pascal }}Table() {
 		isRefreshing,
 		lastFetched,
 		{{ NAME | camel }},
-		page,
 		parameters,
 		refetch,
-{{#if SEARCH_ENABLED}}		search,
-{{/if}}		sort,
+		tableState,
 		totalRows,
 	};
 }

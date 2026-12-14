@@ -71,7 +71,6 @@
  * Displays the {{ NAME | words }} list with server-side table controls.
  */
 import { use{{ NAME | pascal }}Table } from "@/composables/{{ NAME | kebab }}";
-import { computed } from "vue";
 import { definePage } from "vue-router/experimental";
 
 // Load the table state and the list the page shows.
@@ -82,42 +81,10 @@ const {
 	isReady,
 	isRefreshing,
 	lastFetched,
-	page,
 	refetch,
-{{#if SEARCH_ENABLED}}	search,
-{{/if}}	sort,
+	tableState,
 	totalRows,
 } = use{{ NAME | pascal }}Table();
-
-// Translate the table composable refs into the data-table state.
-const tableState = computed({
-	/**
-	 * Convert the table controls into the data-table state.
-	 *
-	 * @returns  {object}
-	 *     The data-table state.
-	 */
-	get: () => ({
-{{#if SEARCH_ENABLED}}		filters: {
-			search: search.value,
-		},
-{{/if}}		// The page size is fixed at 10 and must match the API's page size.
-		itemsPerPage: 10,
-		page: page.value,
-		sort: sort.value,
-	}),
-	/**
-	 * Apply data-table changes to the table controls.
-	 *
-	 * @param  {object}  nextState
-	 *     The new data-table state.
-	 */
-	set: (nextState) => {
-		page.value = nextState.page;
-{{#if SEARCH_ENABLED}}		search.value = nextState.filters?.search ?? "";
-{{/if}}		sort.value = nextState.sort ?? null;
-	},
-});
 
 // Show the record name as the only starter table column.
 const columns = {
