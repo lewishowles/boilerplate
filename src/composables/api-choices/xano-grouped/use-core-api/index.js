@@ -1,4 +1,4 @@
-// oxlint-disable-next-line import/no-relative-parent-imports -- The template has no `@/composables/api/use-group-api` until a grouped project is generated, so the tests need this relative path.
+// oxlint-disable-next-line import/no-relative-parent-imports -- This import stays within the API choice before and after generation.
 import useGroupApi from "../use-group-api";
 
 // The Xano API group that holds the Core endpoints, such as push subscriptions.

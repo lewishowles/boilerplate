@@ -1,4 +1,4 @@
-import useGroupApi from "@/composables/api/use-group-api";
+import useGroupApi from "./use-group-api";
 
 // Xano group ID used by the application API adapter.
 const applicationGroupId = import.meta.env.VITE_API_APP_GROUP;

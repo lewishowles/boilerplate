@@ -14,6 +14,8 @@ bun install
 bun run dev
 ```
 
+A new project has no `bun.lock`. The first `bun install` writes one.
+
 The icons in `public/` and the social preview image `public/meta-default.webp` are grey placeholders. Replace them with the project's own images before launch, keeping the same file names and sizes.
 
 ## API setup
@@ -23,6 +25,10 @@ Choose one API mode when creating a project with `boilersuit new`:
 - `fetch` keeps the native fetch client and `VITE_API_BASE_URL`
 - `xano` keeps one Xano API-group client and `VITE_API_BASE_URL`
 - `xano-grouped` uses one Xano instance client with `VITE_API_BASE_URL` (the instance URL), `VITE_API_APP_GROUP`, `VITE_API_AUTH_GROUP`, and `VITE_API_CORE_GROUP`
+
+Every mode uses `src/composables/api/index.js`, `use-auth-api/` and `use-core-api/` as its public API adapters. Xano projects also have `src/composables/api/xano/` for the shared request wrapper, sort translator and `get-xano-query-parameters.js`. Grouped Xano adds `src/composables/api/use-group-api/` for named group adapters.
+
+In the boilerplate, fetch is the default. The two Xano choices live in `src/composables/api-choices/xano/` and `src/composables/api-choices/xano-grouped/`. Project creation moves only the selected choice into `src/composables/api/`. It can leave an empty `api-choices/` folder behind, which Git ignores. Single-group Xano keeps the standard sign-in and core adapters, which call the selected API; grouped Xano supplies its own sign-in and core adapters.
 
 Copy the generated `.env.example` to `.env` and fill in the values for the selected mode. `.env` is ignored by Git. In grouped mode, application queries use `useApi()`, authentication queries use `useAuthApi()`, and push subscriptions use `useCoreApi()`. In fetch and single-group Xano modes, push subscriptions use the normal API.
 

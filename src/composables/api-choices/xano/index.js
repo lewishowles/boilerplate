@@ -1,4 +1,4 @@
-import { xano } from "@/composables/api/xano/xano-client";
+import { xano } from "./xano-client";
 
 import createXanoApi from "@/composables/api/xano/xano-api";
 

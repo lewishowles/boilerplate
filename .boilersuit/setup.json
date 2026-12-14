@@ -89,16 +89,23 @@
 			"name": "@xano/js-sdk",
 			"version": "^3.0.1",
 			"section": "devDependencies",
-			"include_when": { "HAS_XANO": "development" }
+			"include_when": {
+				"HAS_XANO": "development"
+			}
 		},
 		{
 			"name": "@xano/js-sdk",
 			"version": "^3.0.1",
 			"section": "dependencies",
-			"include_when": { "HAS_XANO": "true" }
+			"include_when": {
+				"HAS_XANO": "true"
+			}
 		}
 	],
-	"exclude_paths": ["scripts/**"],
+	"exclude_paths": [
+		"scripts/**",
+		"bun.lock"
+	],
 	"files": [
 		{
 			"paths": [
@@ -108,84 +115,100 @@
 			"include_when": {}
 		},
 		{
-			"paths": ["src/composables/api/use-auth-api/**"],
-			"include_when": { "AUTH_API_MODE": "standard" }
-		},
-		{
-			"paths": ["src/composables/api/use-core-api/**"],
-			"include_when": { "AUTH_API_MODE": "standard" }
-		},
-		{
-			"paths": ["src/composables/api/xano/use-api/**"],
-			"include_when": { "API_TYPE": "xano" },
-			"move_to": "src/composables/api"
-		},
-		{
-			"paths": ["src/composables/api/xano/xano-client.js"],
-			"include_when": { "API_TYPE": "xano" }
+			"paths": [
+				"src/composables/api/index.js",
+				"src/composables/api/index.test.js"
+			],
+			"include_when": {
+				"API_TYPE": "fetch"
+			}
 		},
 		{
 			"paths": [
-				"src/composables/api/xano/xano-api.js",
-				"src/composables/api/xano/xano-api.test.js",
-				"src/composables/api/xano/get-xano-query-parameters.js",
-				"src/composables/api/xano/get-xano-query-parameters.test.js",
-				"src/composables/api/xano/translate-sort-parameters.js",
-				"src/composables/api/xano/translate-sort-parameters.test.js"
+				"src/composables/api/use-auth-api",
+				"src/composables/api/use-core-api"
 			],
-			"include_when": { "HAS_XANO": "true" }
+			"include_when": {
+				"AUTH_API_MODE": "standard"
+			}
 		},
 		{
-			"paths": ["src/composables/api/xano/grouped/use-api/**"],
-			"include_when": { "API_TYPE": "xano-grouped" },
+			"paths": [
+				"src/composables/api/xano/**"
+			],
+			"include_when": {
+				"HAS_XANO": "true"
+			}
+		},
+		{
+			"paths": [
+				"src/composables/api-choices/xano/**"
+			],
+			"include_when": {
+				"API_TYPE": "xano"
+			},
 			"move_to": "src/composables/api"
 		},
 		{
-			"paths": ["src/composables/api/xano/grouped/use-core-api/**"],
-			"include_when": { "API_TYPE": "xano-grouped" },
-			"move_to": "src/composables/api/use-core-api"
+			"paths": [
+				"src/composables/api-choices/xano-grouped/**"
+			],
+			"include_when": {
+				"API_TYPE": "xano-grouped"
+			},
+			"move_to": "src/composables/api"
 		},
 		{
-			"paths": ["src/composables/api/xano/grouped/use-auth-api/**"],
-			"include_when": { "API_TYPE": "xano-grouped" },
-			"move_to": "src/composables/api/use-auth-api"
+			"paths": [
+				"test/unit/support/mock-api/index.js"
+			],
+			"include_when": {
+				"API_TYPE": "fetch"
+			}
 		},
 		{
-			"paths": ["src/composables/api/xano/grouped/use-group-api/**"],
-			"include_when": { "API_TYPE": "xano-grouped" },
-			"move_to": "src/composables/api/use-group-api"
-		},
-		{
-			"paths": ["src/composables/api/xano/grouped/xano-client.js"],
-			"include_when": { "API_TYPE": "xano-grouped" }
-		},
-		{
-			"paths": ["test/unit/support/mock-api/index.js"],
-			"include_when": { "API_TYPE": "fetch" }
-		},
-		{
-			"paths": ["test/unit/support/mock-api/xano/index.js"],
-			"include_when": { "API_TYPE": "xano" },
+			"paths": [
+				"test/unit/support/mock-api/xano/index.js"
+			],
+			"include_when": {
+				"API_TYPE": "xano"
+			},
 			"move_to": "test/unit/support/mock-api"
 		},
 		{
-			"paths": ["test/unit/support/mock-api/xano/grouped/index.js"],
-			"include_when": { "API_TYPE": "xano-grouped" },
+			"paths": [
+				"test/unit/support/mock-api/xano/grouped/index.js"
+			],
+			"include_when": {
+				"API_TYPE": "xano-grouped"
+			},
 			"move_to": "test/unit/support/mock-api"
 		},
 		{
-			"paths": [".boilersuit/env/fetch/**"],
-			"include_when": { "API_TYPE": "fetch" },
+			"paths": [
+				".boilersuit/env/fetch/**"
+			],
+			"include_when": {
+				"API_TYPE": "fetch"
+			},
 			"move_to": "."
 		},
 		{
-			"paths": [".boilersuit/env/xano/**"],
-			"include_when": { "API_TYPE": "xano" },
+			"paths": [
+				".boilersuit/env/xano/**"
+			],
+			"include_when": {
+				"API_TYPE": "xano"
+			},
 			"move_to": "."
 		},
 		{
-			"paths": [".boilersuit/env/xano-grouped/**"],
-			"include_when": { "API_TYPE": "xano-grouped" },
+			"paths": [
+				".boilersuit/env/xano-grouped/**"
+			],
+			"include_when": {
+				"API_TYPE": "xano-grouped"
+			},
 			"move_to": "."
 		}
 	]

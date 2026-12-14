@@ -1,4 +1,5 @@
-import { xano } from "@/composables/api/xano/grouped/xano-client";
+// oxlint-disable-next-line import/no-relative-parent-imports -- This import stays within the API choice before and after generation.
+import { xano } from "../xano-client";
 
 import createXanoApi from "@/composables/api/xano/xano-api";
 

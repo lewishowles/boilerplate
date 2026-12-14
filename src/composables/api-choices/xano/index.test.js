@@ -7,7 +7,7 @@ import ApiError from "@/composables/api/api-error";
 // Mock used to observe Xano GET requests.
 const mockGet = vi.hoisted(() => vi.fn());
 
-vi.mock("@/composables/api/xano/xano-client", () => ({
+vi.mock("./xano-client", () => ({
 	xano: {
 		get: mockGet,
 	},

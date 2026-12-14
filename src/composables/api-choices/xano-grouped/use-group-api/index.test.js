@@ -15,7 +15,7 @@ const mockPost = vi.hoisted(() => vi.fn());
 // Mock used to observe grouped auth-token writes.
 const mockSetAuthToken = vi.hoisted(() => vi.fn());
 
-vi.mock("@/composables/api/xano/grouped/xano-client", () => ({
+vi.mock("../xano-client", () => ({
 	xano: {
 		delete: mockDelete,
 		get: mockGet,
