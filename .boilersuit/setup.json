@@ -160,32 +160,6 @@
 		},
 		{
 			"paths": [
-				"test/unit/support/mock-api/index.js"
-			],
-			"include_when": {
-				"API_TYPE": "fetch"
-			}
-		},
-		{
-			"paths": [
-				"test/unit/support/mock-api/xano/index.js"
-			],
-			"include_when": {
-				"API_TYPE": "xano"
-			},
-			"move_to": "test/unit/support/mock-api"
-		},
-		{
-			"paths": [
-				"test/unit/support/mock-api/xano/grouped/index.js"
-			],
-			"include_when": {
-				"API_TYPE": "xano-grouped"
-			},
-			"move_to": "test/unit/support/mock-api"
-		},
-		{
-			"paths": [
 				".boilersuit/env/fetch/**"
 			],
 			"include_when": {
