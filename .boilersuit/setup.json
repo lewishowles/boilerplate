@@ -88,6 +88,12 @@
 		{
 			"name": "@xano/js-sdk",
 			"version": "^3.0.1",
+			"section": "devDependencies",
+			"include_when": { "HAS_XANO": "development" }
+		},
+		{
+			"name": "@xano/js-sdk",
+			"version": "^3.0.1",
 			"section": "dependencies",
 			"include_when": { "HAS_XANO": "true" }
 		}
