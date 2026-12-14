@@ -34,11 +34,4 @@
  * Render public pages that appear outside of the normal app flow.
  */
 import { RouterView } from "vue-router";
-import { definePage } from "vue-router/experimental";
-
-// Public pages carry the operator's name in their titles instead of AirOps
-// Admin.
-definePage({
-	meta: { base_title: "{{SITE_TITLE}}" },
-});
 </script>
