@@ -95,6 +95,13 @@
 	"exclude_paths": ["scripts/**"],
 	"files": [
 		{
+			"paths": [
+				"src/composables/data/use-server-data-table/index.js",
+				"src/composables/data/use-server-data-table/use-server-data-table.test.js"
+			],
+			"include_when": {}
+		},
+		{
 			"paths": ["src/composables/api/use-auth-api/**"],
 			"include_when": { "AUTH_API_MODE": "standard" }
 		},
