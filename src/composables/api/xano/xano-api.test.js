@@ -375,9 +375,10 @@ describe("createXanoApi", () => {
 
 		request.then(onRequestSettled, onRequestSettled);
 
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await vi.waitFor(() => {
+			expect(mockResetAuthSession).toHaveBeenCalledTimes(1);
+		});
 
-		expect(mockResetAuthSession).toHaveBeenCalledTimes(1);
 		expect(onRequestSettled).not.toHaveBeenCalled();
 
 		resolveReset();
@@ -436,9 +437,10 @@ describe("createXanoApi", () => {
 
 		request.then(onRequestSettled, onRequestSettled);
 
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await vi.waitFor(() => {
+			expect(mockResetAuthSession).toHaveBeenCalledTimes(1);
+		});
 
-		expect(mockResetAuthSession).toHaveBeenCalledTimes(1);
 		expect(onRequestSettled).not.toHaveBeenCalled();
 
 		resolveReset();
