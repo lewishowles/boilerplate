@@ -7,10 +7,11 @@
 				<div class="flex items-center gap-3 font-bold">
 					<span
 						class="bg-content-strong text-surface flex size-8 items-center justify-center rounded-lg"
+						aria-hidden="true"
 					>
-						B
+						{{ siteMark }}
 					</span>
-					<span class="text-content-strong text-base tracking-tight">Boilerplate</span>
+					<span class="text-content-strong text-base tracking-tight">{{ siteTitle }}</span>
 				</div>
 			</div>
 		</header>
@@ -34,4 +35,9 @@
  * Render public pages that appear outside of the normal app flow.
  */
 import { RouterView } from "vue-router";
+
+// The project's name.
+const siteTitle = "{{SITE_TITLE}}";
+// The first letter of the project's name, shown in the square mark beside it.
+const siteMark = siteTitle.charAt(0);
 </script>
