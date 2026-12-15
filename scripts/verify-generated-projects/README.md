@@ -21,8 +21,8 @@ scripts/verify-generated-projects.sh --build  # also install and run lint, unit 
 
 The default run needs `git`, `boilersuit`, `rg`, and `trash`, makes no network
 request, and installs nothing. `--build` also needs `bun`, installs
-dependencies from each generated lockfile, and builds every mode, so run it only
-with explicit approval. Neither path runs Playwright (`test:component`,
+each project's dependencies, and builds every mode, so run it only with explicit
+approval. Neither path runs Playwright (`test:component`,
 `test:e2e`).
 
 ## Output and cleanup
@@ -33,16 +33,3 @@ generation, check, and build logs inside it. When every mode passes, the
 directory is removed with `trash`. When any mode fails, the run prints
 `Run directory retained: <path>` and exits non-zero; `trash` it once you have
 read the logs.
-
-## `--build` does not pass yet
-
-Two Boilersuit defects stop `--build` from going green, so treat a `--build`
-failure as expected until they are fixed:
-
-- Boilersuit's `package.json` rewrite produces output that `vp check` reports as
-  mis-formatted, so `bun run lint` fails in a generated project.
-- Boilersuit edits `package.json` dependencies but never reconciles the copied
-  `bun.lock` and runs no post-generate install, so a frozen `bun install` fails
-  for any mode whose dependencies differ from the template.
-
-The `starter-generation-matrix` task decision record has the detail.
