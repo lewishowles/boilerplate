@@ -449,6 +449,20 @@ describe("createXanoApi", () => {
 		expect(mockResetAuthSession).toHaveBeenCalledTimes(1);
 	});
 
+	test("Rethrows the original API error when the session reset fails", async () => {
+		// Original API failure returned to the caller even if resetting fails.
+		const error = new ApiError(401, { code: apiErrorCodes.ERROR_CODE_UNAUTHORIZED });
+		// Xano API adapter under test.
+		const api = createXanoApi({ client: { get: mockGet } });
+
+		mockGet.mockRejectedValue(error);
+		mockResetAuthSession.mockRejectedValue(new Error("Session reset failed"));
+
+		await expect(api.get("widgets")).rejects.toBe(error);
+
+		expect(mockResetAuthSession).toHaveBeenCalledTimes(1);
+	});
+
 	test("Keeps the auth session for an unauthorised login error", async () => {
 		// Unauthorised Xano response body.
 		const body = { code: apiErrorCodes.ERROR_CODE_UNAUTHORIZED };
