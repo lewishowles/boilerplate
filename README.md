@@ -76,6 +76,12 @@ Unit tests run on Vitest (via `vite-plus`) and use `@lewishowles/testing/vue` fo
 
 The router's auth guard (`src/router/middleware/auth.js`) only checks for a truthy `authToken` in `localStorage`; it doesn't validate against a real backend. To browse protected routes locally before a real auth backend exists, run `localStorage.setItem("authToken", "dev")` in devtools and reload.
 
+## Routing
+
+Page URLs match regardless of letter case, so `/Login` opens the same page as `/login`.
+
+The Vue Router plugin in `vite.config.js` sets `caseSensitive: true`. That setting only affects Vue Router's experimental resolver, which this app doesn't use. It matches the default planned for the next major Vue Router release, so upgrading won't change it.
+
 ## Domain generator
 
 `boilersuit generate domain` creates a complete resource domain for one collection: Pinia Colada queries and tests, mock data, list/create/details pages, a starter form, and a focused form test. The server variant also includes a server-table composable and test.

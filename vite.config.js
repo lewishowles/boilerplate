@@ -39,6 +39,9 @@ export default defineConfig(({ command, isPreview, mode }) => {
 		plugins: lazyPlugins(() => [
 			VueRouter({
 				dts: false,
+				// Match the next Vue Router major release's default for the
+				// experimental resolver.
+				caseSensitive: true,
 				// Vitest cannot stop the route plugin's own file watcher, so
 				// test runs turn it off to avoid running out of open files.
 				watch: !process.env.VITEST,
