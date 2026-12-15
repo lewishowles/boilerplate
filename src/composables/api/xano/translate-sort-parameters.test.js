@@ -1,6 +1,25 @@
+import translateSortParameters, { getXanoSortParameters } from "./translate-sort-parameters";
 import { describe, expect, test } from "vite-plus/test";
 
-import translateSortParameters from "./translate-sort-parameters";
+describe("getXanoSortParameters", () => {
+	test.each([
+		["ascending", "asc"],
+		["descending", "desc"],
+	])("Converts %s to %s", (direction, sortOrder) => {
+		expect(getXanoSortParameters("name", direction)).toEqual({
+			sort_by: "name",
+			sort_order: sortOrder,
+		});
+	});
+
+	test("Returns no settings without a column", () => {
+		expect(getXanoSortParameters(undefined, "ascending")).toBeUndefined();
+	});
+
+	test.each(["sideways", "toString"])("Returns no settings for the direction %s", (direction) => {
+		expect(getXanoSortParameters("name", direction)).toBeUndefined();
+	});
+});
 
 describe("translate sort parameters", () => {
 	test.each([

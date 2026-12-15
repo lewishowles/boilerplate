@@ -1,10 +1,5 @@
+import { getXanoSortParameters } from "./translate-sort-parameters";
 import { isNonEmptyObject } from "@lewishowles/helpers/object";
-
-// The Xano sort order for each table sort direction.
-const SORT_DIRECTIONS = {
-	ascending: "asc",
-	descending: "desc",
-};
 
 /**
  * Turn a table's query parameters into the parameters a Xano endpoint accepts,
@@ -52,14 +47,12 @@ export function getXanoQueryParameters(queryParameters, fields = {}) {
 	}
 
 	// The Xano field for the requested domain sort.
-	const sortBy = fields.sort?.[queryParameters.sort?.field];
-	// The Xano direction for the requested domain sort.
-	const sortOrder = SORT_DIRECTIONS[queryParameters.sort?.direction];
+	const sortColumn = fields.sort?.[queryParameters.sort?.field];
+	// The Xano settings for the requested sort. These are undefined when the
+	// sort can't be translated, so nothing is added to the request.
+	const sortParameters = getXanoSortParameters(sortColumn, queryParameters.sort?.direction);
 
-	if (sortBy && sortOrder) {
-		xanoParameters.sort_by = sortBy;
-		xanoParameters.sort_order = sortOrder;
-	}
+	Object.assign(xanoParameters, sortParameters);
 
 	return isNonEmptyObject(xanoParameters) ? xanoParameters : undefined;
 }

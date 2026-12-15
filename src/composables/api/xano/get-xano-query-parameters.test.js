@@ -45,6 +45,15 @@ describe("getXanoQueryParameters", () => {
 		).toEqual({ page: 3, per_page: 10 });
 	});
 
+	test("Omits sort settings when the direction is unrecognised", () => {
+		expect(
+			getXanoQueryParameters(
+				{ page: 3, sort: { direction: "sideways", field: "registration" } },
+				{ sort: { registration: "registration_text" } },
+			),
+		).toEqual({ page: 3 });
+	});
+
 	test("Maps filter and sort fields to Xano names in ascending order", () => {
 		// The table state uses names from the domain model.
 		const queryParameters = {
