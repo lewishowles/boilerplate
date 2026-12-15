@@ -1,6 +1,6 @@
 import { apiErrorCodes } from "@/constants/api.js";
 import { getFriendlyDisplay } from "@lewishowles/helpers/general";
-import { getPathValue as getPropertyValue, isNonEmptyObject } from "@lewishowles/helpers/object";
+import { isNonEmptyObject } from "@lewishowles/helpers/object";
 import { isNonEmptyString, ltrim } from "@lewishowles/helpers/string";
 import { ref } from "vue";
 
@@ -91,7 +91,7 @@ export default function createXanoApi({ client, groupId, requireGroupId = false 
 				!finalEndpoint.endsWith("/auth/login") &&
 				isUnauthorisedError(apiError)
 			) {
-				resetAuthSessionSilently();
+				await resetAuthSessionSilently();
 			}
 
 			throw apiError;
@@ -243,8 +243,8 @@ export default function createXanoApi({ client, groupId, requireGroupId = false 
 	 */
 	function isUnauthorisedError(error) {
 		return (
-			(error instanceof ApiError && error.status === 401) ||
-			getPropertyValue(error, "code") === apiErrorCodes.ERROR_CODE_UNAUTHORIZED
+			error instanceof ApiError &&
+			(error.status === 401 || error.code === apiErrorCodes.ERROR_CODE_UNAUTHORIZED)
 		);
 	}
 
@@ -255,9 +255,12 @@ export default function createXanoApi({ client, groupId, requireGroupId = false 
 	 * imports the application `useApi` composable, which imports the group API
 	 * composable, which imports this file. A static import here would hit that
 	 * cycle during module initialisation.
+	 *
+	 * @returns  {Promise<null|unknown>}
+	 *     Settles once the reset finishes or fails; never rejects.
 	 */
 	function resetAuthSessionSilently() {
-		import("@/composables/api/session-reset")
+		return import("@/composables/api/session-reset")
 			.then(({ resetAuthSession }) => resetAuthSession().catch(() => null))
 			.catch(() => null);
 	}
