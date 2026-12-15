@@ -267,37 +267,91 @@ describe("useApi (fetch)", () => {
 			await expect(get("examples")).rejects.toBe(networkError);
 		});
 
-		test("Resets the auth session for an unauthorised non-login error", async () => {
+		test("Keeps the auth session for a plain error with an unauthorised code", async () => {
+			// A plain error that carries the code but did not come from an API
+			// response.
+			const error = Object.assign(new Error("Request failed"), {
+				code: apiErrorCodes.ERROR_CODE_UNAUTHORIZED,
+			});
+
+			// The GET method used for the failing request.
+			const { get } = useApi();
+
+			fetch.mockRejectedValue(error);
+
+			await expect(get("examples")).rejects.toBe(error);
+			await vi.dynamicImportSettled();
+
+			expect(mockResetAuthSession).not.toHaveBeenCalled();
+		});
+
+		test("Resets the auth session for an unauthorised code with a 403 status", async () => {
 			// Unauthorised response body returned by the fetch mock.
 			const responseBody = { code: apiErrorCodes.ERROR_CODE_UNAUTHORIZED };
 			// GET method used to trigger the session reset.
 			const { get } = useApi();
 
-			fetch.mockResolvedValue(new Response(JSON.stringify(responseBody), { status: 401 }));
+			fetch.mockResolvedValue(new Response(JSON.stringify(responseBody), { status: 403 }));
 
 			await expect(get("examples")).rejects.toMatchObject({
 				body: responseBody,
 				code: responseBody.code,
-				status: 401,
+				status: 403,
 			});
 
-			await vi.waitFor(() => expect(mockResetAuthSession).toHaveBeenCalledTimes(1));
+			expect(mockResetAuthSession).toHaveBeenCalledTimes(1);
 		});
 
-		test("Resets the auth session for a JSON 401 without an error code", async () => {
+		test("Waits for the auth session reset before rejecting a 401 request", async () => {
 			// Unauthorised response body without the usual error code.
 			const responseBody = { message: "Session expired" };
 			// GET method used to trigger the session reset.
 			const { get } = useApi();
 
+			// Finishes the reset, once the test has checked that the request is
+			// still waiting.
+			let resolveReset;
+
+			// A session reset that stays unfinished until the test resolves it.
+			const pendingReset = new Promise((resolve) => {
+				resolveReset = resolve;
+			});
+
+			// Called when the request settles, whether it resolves or rejects.
+			const onRequestSettled = vi.fn();
+
+			mockResetAuthSession.mockReturnValueOnce(pendingReset);
 			fetch.mockResolvedValue(new Response(JSON.stringify(responseBody), { status: 401 }));
 
-			await expect(get("examples")).rejects.toMatchObject({
+			// The request that should not reject until the reset finishes.
+			const request = get("examples");
+
+			request.then(onRequestSettled, onRequestSettled);
+
+			await vi.waitFor(() => expect(mockResetAuthSession).toHaveBeenCalledTimes(1));
+
+			expect(onRequestSettled).not.toHaveBeenCalled();
+
+			resolveReset();
+
+			await expect(request).rejects.toMatchObject({
 				body: responseBody,
 				status: 401,
 			});
+		});
 
-			await vi.waitFor(() => expect(mockResetAuthSession).toHaveBeenCalledTimes(1));
+		test("Rethrows the original API error when the session reset fails", async () => {
+			// The API error the caller should get even if the reset fails.
+			const error = new ApiError(401, { code: apiErrorCodes.ERROR_CODE_UNAUTHORIZED });
+			// GET method used for the failing request.
+			const { get } = useApi();
+
+			fetch.mockRejectedValue(error);
+			mockResetAuthSession.mockRejectedValueOnce(new Error("Session reset failed"));
+
+			await expect(get("examples")).rejects.toBe(error);
+
+			expect(mockResetAuthSession).toHaveBeenCalledTimes(1);
 		});
 
 		test("Resets the auth session for a non-JSON 401 response", async () => {
@@ -311,7 +365,7 @@ describe("useApi (fetch)", () => {
 				status: 401,
 			});
 
-			await vi.waitFor(() => expect(mockResetAuthSession).toHaveBeenCalledTimes(1));
+			expect(mockResetAuthSession).toHaveBeenCalledTimes(1);
 		});
 
 		test("Keeps the auth session for an unauthorised login error", async () => {

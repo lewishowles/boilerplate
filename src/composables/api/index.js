@@ -1,10 +1,6 @@
 import { apiErrorCodes } from "@/constants/api.js";
 import { getFriendlyDisplay } from "@lewishowles/helpers/general";
-import {
-	getPathValue as getPropertyValue,
-	isNonEmptyObject,
-	objectLength,
-} from "@lewishowles/helpers/object";
+import { isNonEmptyObject, objectLength } from "@lewishowles/helpers/object";
 import { isNonEmptyString, ltrim, rtrim, toUpperCase } from "@lewishowles/helpers/string";
 import { useStorage } from "@vueuse/core";
 import { ref } from "vue";
@@ -95,7 +91,8 @@ export default function useApi() {
 			return body;
 		} catch (error) {
 			if (finalEndpoint && !finalEndpoint.endsWith("/auth/login") && isUnauthorisedError(error)) {
-				resetAuthSessionSilently();
+				// Sign the user out before the caller handles the error.
+				await resetAuthSessionSilently();
 			}
 
 			throw error;
@@ -217,11 +214,12 @@ export default function useApi() {
 	 *     Whether the server reported that the auth session is no longer valid,
 	 *     either with a 401 status or with its unauthorised error code. The
 	 *     status check covers a 401 whose body is not JSON and so has no code.
+	 *     A plain Error never counts, even when it carries that code.
 	 */
 	function isUnauthorisedError(error) {
 		return (
-			(error instanceof ApiError && error.status === 401) ||
-			getPropertyValue(error, "code") === apiErrorCodes.ERROR_CODE_UNAUTHORIZED
+			error instanceof ApiError &&
+			(error.status === 401 || error.code === apiErrorCodes.ERROR_CODE_UNAUTHORIZED)
 		);
 	}
 
@@ -231,9 +229,13 @@ export default function useApi() {
 	 * Imported dynamically to break a real circular dependency: session-reset
 	 * imports the application `useApi` composable, which imports this file. A
 	 * static import here would hit that cycle during module initialisation.
+	 *
+	 * @returns  {Promise<void|null>}
+	 *     Resolves when the reset finishes, or with null if it fails. It never
+	 *     rejects, so the caller can still throw the original error.
 	 */
 	function resetAuthSessionSilently() {
-		import("@/composables/api/session-reset")
+		return import("@/composables/api/session-reset")
 			.then(({ resetAuthSession }) => resetAuthSession().catch(() => null))
 			.catch(() => null);
 	}
