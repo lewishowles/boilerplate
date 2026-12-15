@@ -2,6 +2,8 @@ import { createDeepMount, createMount, mockRouter, setRoute } from "@lewishowles
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { ref } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
+import { routes } from "vue-router/auto-routes";
 
 import Login from "./(login).vue";
 
@@ -45,11 +47,19 @@ describe("login", () => {
 		mockErrorMessage.value = null;
 	});
 
+	test("Keeps the login route name and the home redirect", () => {
+		// Use the generated routes without the authentication middleware.
+		const router = createRouter({ history: createMemoryHistory(), routes });
+
+		expect(router.resolve("/login").name).toBe("login");
+		expect(router.resolve("/").matched.at(-1)?.redirect).toEqual({ name: "sample-pages" });
+	});
+
 	test("Shows both required-field errors when the empty form is submitted", async () => {
 		// Render the full form so its field validation runs on submission.
 		const wrapper = createDeepMount(Login)();
 
-		await wrapper.find("form").trigger("submit");
+		await wrapper.get("main#main").get("form").trigger("submit");
 		await flushPromises();
 
 		expect(wrapper.text()).toContain("Enter your email address");

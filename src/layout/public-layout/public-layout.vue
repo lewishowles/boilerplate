@@ -25,17 +25,16 @@
 					minmax(0, 1fr) [content-end full-end];
 			"
 		>
-			<RouterView />
+			<slot />
 		</main>
 	</div>
 </template>
 
 <script setup>
 /**
- * Render public pages that appear outside of the normal app flow.
+ * Displays the site header and main content area around a signed-out page.
  */
 import { siteTitle } from "@/constants/app";
-import { RouterView } from "vue-router";
 
 // The first letter of the app name, shown in the square mark beside it.
 const siteMark = siteTitle.charAt(0);
