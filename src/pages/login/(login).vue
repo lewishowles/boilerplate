@@ -1,5 +1,5 @@
 <template>
-	<public-layout>
+	<main class="flex min-h-screen flex-col items-center justify-center p-8">
 		<form-wrapper
 			v-model="formData"
 			v-bind="{ fields, unsavedChangesGuard: false }"
@@ -17,7 +17,7 @@
 				{{ errorMessage }}
 			</template>
 		</form-wrapper>
-	</public-layout>
+	</main>
 </template>
 
 <script setup>

@@ -59,7 +59,7 @@ describe("login", () => {
 		// Render the full form so its field validation runs on submission.
 		const wrapper = createDeepMount(Login)();
 
-		await wrapper.get("main#main").get("form").trigger("submit");
+		await wrapper.get("main").get("form").trigger("submit");
 		await flushPromises();
 
 		expect(wrapper.text()).toContain("Enter your email address");
