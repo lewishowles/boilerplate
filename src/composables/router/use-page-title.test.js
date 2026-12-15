@@ -1,4 +1,5 @@
 import { usePageTitle, usePageTitles } from "./use-page-title";
+import { siteTitle } from "@/constants/app";
 import { setRoute } from "@lewishowles/testing/vue";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { effectScope, nextTick, ref } from "vue";
@@ -44,7 +45,7 @@ describe("usePageTitle", () => {
 				usePageTitle("Sample page one");
 			});
 
-			expect(mockTitle.value).toBe("Sample page one | App");
+			expect(mockTitle.value).toBe(`Sample page one | ${siteTitle}`);
 
 			scope.stop();
 		});
@@ -61,7 +62,7 @@ describe("usePageTitle", () => {
 				usePageTitle(title);
 			});
 
-			expect(mockTitle.value).toBe("Sample page one | App");
+			expect(mockTitle.value).toBe(`Sample page one | ${siteTitle}`);
 
 			scope.stop();
 		});
@@ -80,7 +81,7 @@ describe("usePageTitle", () => {
 
 			await nextTick();
 
-			expect(mockTitle.value).toBe("Sample page two | App");
+			expect(mockTitle.value).toBe(`Sample page two | ${siteTitle}`);
 
 			scope.stop();
 		});
@@ -101,7 +102,7 @@ describe("usePageTitle", () => {
 
 			await nextTick();
 
-			expect(mockTitle.value).toBe("Sample page one | App");
+			expect(mockTitle.value).toBe(`Sample page one | ${siteTitle}`);
 
 			scope.stop();
 		});
@@ -120,7 +121,7 @@ describe("usePageTitle", () => {
 
 			await nextTick();
 
-			expect(mockTitle.value).toBe("App");
+			expect(mockTitle.value).toBe(siteTitle);
 
 			scope.stop();
 		});
@@ -154,7 +155,7 @@ describe("usePageTitle", () => {
 
 			scope.stop();
 
-			expect(mockTitle.value).toBe("Sample page one | App");
+			expect(mockTitle.value).toBe(`Sample page one | ${siteTitle}`);
 		});
 
 		test("Restores the base title when the scope is disposed and no route meta title is set", () => {
@@ -167,7 +168,7 @@ describe("usePageTitle", () => {
 
 			scope.stop();
 
-			expect(mockTitle.value).toBe("App");
+			expect(mockTitle.value).toBe(siteTitle);
 		});
 	});
 });
@@ -199,7 +200,7 @@ describe("usePageTitles", () => {
 
 			usePageTitles();
 
-			expect(mockTitle.value).toBe("Sample page one | App");
+			expect(mockTitle.value).toBe(`Sample page one | ${siteTitle}`);
 		});
 
 		test("Applies the route meta title on mount", () => {
@@ -207,13 +208,13 @@ describe("usePageTitles", () => {
 
 			usePageTitles();
 
-			expect(mockTitle.value).toBe("Sample page one | App");
+			expect(mockTitle.value).toBe(`Sample page one | ${siteTitle}`);
 		});
 
 		test("Falls back to the base title when no route meta title is set", () => {
 			usePageTitles();
 
-			expect(mockTitle.value).toBe("App");
+			expect(mockTitle.value).toBe(siteTitle);
 		});
 	});
 
@@ -227,7 +228,7 @@ describe("usePageTitles", () => {
 
 			await nextTick();
 
-			expect(mockTitle.value).toBe("Sample page two | App");
+			expect(mockTitle.value).toBe(`Sample page two | ${siteTitle}`);
 		});
 
 		test("Updates the document title when the route meta title changes", async () => {
@@ -239,7 +240,7 @@ describe("usePageTitles", () => {
 
 			await nextTick();
 
-			expect(mockTitle.value).toBe("Sample page two | App");
+			expect(mockTitle.value).toBe(`Sample page two | ${siteTitle}`);
 		});
 
 		test("Falls back to the base title when the route meta title is removed", async () => {
@@ -251,7 +252,7 @@ describe("usePageTitles", () => {
 
 			await nextTick();
 
-			expect(mockTitle.value).toBe("App");
+			expect(mockTitle.value).toBe(siteTitle);
 		});
 	});
 });

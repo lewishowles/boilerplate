@@ -1,11 +1,8 @@
+import { siteTitle } from "@/constants/app";
 import { isNonEmptyString } from "@lewishowles/helpers/string";
 import { useTitle } from "@vueuse/core";
 import { onScopeDispose, toValue, watchEffect } from "vue";
 import { useRoute } from "vue-router";
-
-// Captured at module load time so it always reflects the original value set in
-// index.html.
-const BASE_TITLE = document.title;
 
 /**
  * Set the document title for the current page.
@@ -56,16 +53,16 @@ export function usePageTitles() {
  * @param  {string}  title
  *     The title to set.
  * @param  {string}  baseTitle
- *     The route's `base_title`, used in place of the title from index.html when
- *     it is a non-empty string.
+ *     The route's `base_title`, which overrides the app name when it is a
+ *     non-empty string.
  *
  * @returns  {string}
  *     The title combined with the base title, or the base title alone when
  *     there is no title.
  */
 function getPageTitle(title, baseTitle) {
-	// Routes without their own base title use the title from index.html.
-	const resolvedBaseTitle = isNonEmptyString(baseTitle) ? baseTitle : BASE_TITLE;
+	// Routes without their own base title use the app name.
+	const resolvedBaseTitle = isNonEmptyString(baseTitle) ? baseTitle : siteTitle;
 
 	if (!isNonEmptyString(title)) {
 		return resolvedBaseTitle;

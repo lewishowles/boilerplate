@@ -1,7 +1,3 @@
-// Set before any test module loads so composables that capture document.title
-// at module load time see the expected base value.
-document.title = "App";
-
 import { mockLocalStorage, setupConsole } from "@lewishowles/testing/vitest";
 import { setupVueTests } from "@lewishowles/testing/vue";
 import { config } from "@vue/test-utils";

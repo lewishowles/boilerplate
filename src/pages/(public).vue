@@ -34,10 +34,9 @@
 /**
  * Render public pages that appear outside of the normal app flow.
  */
+import { siteTitle } from "@/constants/app";
 import { RouterView } from "vue-router";
 
-// The project's name.
-const siteTitle = "{{SITE_TITLE}}";
-// The first letter of the project's name, shown in the square mark beside it.
+// The first letter of the app name, shown in the square mark beside it.
 const siteMark = siteTitle.charAt(0);
 </script>

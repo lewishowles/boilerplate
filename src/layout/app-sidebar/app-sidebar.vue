@@ -12,10 +12,11 @@
 				<div class="flex items-center gap-3 font-bold">
 					<span
 						class="bg-content-strong text-surface flex size-8 items-center justify-center rounded-lg"
+						aria-hidden="true"
 					>
-						B
+						{{ siteMark }}
 					</span>
-					<span class="text-content-strong text-base tracking-tight">Boilerplate</span>
+					<span class="text-content-strong text-base tracking-tight">{{ siteTitle }}</span>
 				</div>
 			</slot>
 		</div>
@@ -86,6 +87,7 @@
  */
 import { useSidebar } from "@/composables/layout/use-sidebar";
 import { provideMenu } from "@/composables/router/use-menu";
+import { siteTitle } from "@/constants/app";
 import { useAuth, useCurrentUser } from "@/queries/auth";
 import { IconDashboard, IconDocument } from "@lewishowles/components";
 import { getPathValue } from "@lewishowles/helpers/object";
@@ -103,6 +105,8 @@ const props = defineProps({
 	},
 });
 
+// The first letter shown beside the app name in the fallback logo.
+const siteMark = siteTitle.charAt(0);
 // Current-user details shown in the sidebar.
 const { haveUser, userDetails } = useCurrentUser();
 // Logout action shown in the sidebar menu.
