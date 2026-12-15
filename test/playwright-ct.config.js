@@ -37,7 +37,9 @@ export default defineConfig({
 	// Start a new dev server for every run and stop with an "already used"
 	// error when the port is taken, so the tests never open a different app.
 	webServer: {
-		command: `bun run dev --port ${testServerPort} --strictPort`,
+		// --bypass-lock lets this server start while the project's own dev
+		// server is open, which Vite otherwise refuses.
+		command: `bun run dev --port ${testServerPort} --strictPort --bypass-lock`,
 		env: { SKIP_ENV_CHECK: "true" },
 		reuseExistingServer: false,
 		url: galleryUrl,

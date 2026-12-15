@@ -41,7 +41,9 @@ export default defineConfig({
 	webServer: existingAppUrl
 		? undefined
 		: {
-				command: `bun run dev --port ${testServerPort} --strictPort`,
+				// --bypass-lock lets this server start while the project's own
+				// dev server is open, which Vite otherwise refuses.
+				command: `bun run dev --port ${testServerPort} --strictPort --bypass-lock`,
 				// The journeys test page focus, not logging in, so the server
 				// skips the login check and the tests pass without a live API.
 				env: { SKIP_ENV_CHECK: "true", VITE_MOCK_AUTH: "true" },
