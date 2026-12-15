@@ -1,5 +1,4 @@
-// This file must not import anything, so build settings such as vite.config.js
-// can load it as well as the app.
+// If you change these values, also update index.html and public/manifest.json.
 
 // The app's name.
 export const siteTitle = "{{SITE_TITLE}}";

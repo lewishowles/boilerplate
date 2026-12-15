@@ -157,6 +157,8 @@ check_setup_values() {
 	fi
 
 	assert_rendered_value 'README.md' "# $project_name" 'PROJECT_NAME' || return 1
+	assert_rendered_value 'src/constants/app.js' "siteTitle = \"$site_title\"" 'SITE_TITLE' || return 1
+	assert_rendered_value 'src/constants/app.js' "siteDescription = \"$site_description\"" 'SITE_DESCRIPTION' || return 1
 	assert_rendered_value 'index.html' "<title>$site_title</title>" 'SITE_TITLE' || return 1
 	assert_rendered_value 'index.html' "content=\"$site_description\"" 'SITE_DESCRIPTION' || return 1
 	assert_rendered_value 'index.html' "property=\"og:site_name\" content=\"$site_title\"" 'SITE_TITLE' || return 1
